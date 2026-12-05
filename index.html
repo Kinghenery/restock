@@ -217,6 +217,8 @@ label{display:block;font:400 13px/18px var(--font);letter-spacing:-.08px;color:v
 .hero-p{font:600 15px var(--font);color:rgba(255,255,255,.92);margin:0 0 6px}
 .gbtn svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .name,.meta,.sub{overflow-wrap:anywhere}
+@keyframes restock-toast{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+.toast{top:auto!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;animation:restock-toast .25s ease both!important;max-width:calc(100vw - 24px)!important;white-space:normal;overflow-wrap:anywhere;z-index:80}
 </style>
 </head>
 <body>
@@ -232,7 +234,7 @@ function cleanState(o) {
   const cats = typeof CATS !== 'undefined' ? CATS : ['Other'];
   const today = new Date().toISOString().slice(0, 10);
   o.products = o.products.filter(p => obj(p) && p.id && typeof p.name === 'string').map(p => ({ ...p, id: str(p.id), brand: str(p.brand), size: str(p.size), flavor: str(p.flavor), cat: cats.includes(p.cat) ? p.cat : 'Other', price: num(p.price, 0, 0, 100000) }));
-  o.maint = o.maint.filter(m => obj(m) && m.id && typeof m.name === 'string').map(m => ({ ...m, id: str(m.id), brand: str(m.brand), size: str(m.size), days: Math.round(num(m.days, 60, 1, 3650)), last: (typeof m.last === 'string' && /^d{4}-d{2}-d{2}/.test(m.last) && Number.isFinite(new Date(m.last).getTime())) ? m.last : today }));
+  o.maint = o.maint.filter(m => obj(m) && m.id && typeof m.name === 'string').map(m => ({ ...m, id: str(m.id), brand: str(m.brand), size: str(m.size), days: Math.round(num(m.days, 60, 1, 3650)), last: (typeof m.last === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(m.last) && Number.isFinite(new Date(m.last).getTime())) ? m.last : today }));
   o.recipes = (Array.isArray(o.recipes) ? o.recipes : []).filter(r => obj(r) && r.id && Array.isArray(r.ing)).map(r => ({ ...r, id: str(r.id), title: str(r.title), servings: str(r.servings), source: str(r.source), link: str(r.link), how: typeof r.how === 'string' ? r.how : '', ing: r.ing.filter(g => obj(g) && g.id && typeof g.t === 'string').map(g => ({ ...g, id: str(g.id), major: !!g.major })) }));
   o.list = o.list.filter(i => obj(i) && i.id && i.type && (i.type !== 'p' || o.products.some(p => p.id === i.ref)) && (i.type !== 'm' || o.maint.some(m => m.id === i.ref))).map(i => ({ ...i, id: str(i.id), qty: Math.round(num(i.qty, 1, 1, 999)), done: !!i.done, carted: !!i.carted }));
   if (!Array.isArray(o.orders)) o.orders = [];
@@ -559,7 +561,7 @@ const JUNK = /\b(sub\s?total|total|tax|balance|change|cash|visa|mastercard|amex|
 function localReceipt(txt) {
   const tc = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()), out = [];
   txt.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
-    if ((JUNK.test(l) && !/^total\s+[a-z]{3}/i.test(l)) || !/[a-z]{3}/i.test(l)) return;
+    if ((JUNK.test(l) && !/^total\s+(?!(?:savings?|tax|payment|due|amount|items?|discounts?|paid|balance)\b)[a-z]{3}/i.test(l)) || !/[a-z]{3}/i.test(l)) return;
     const pm = l.match(/(\d+\.\d{2})\s*[A-Z]{0,2}\s*$/), s = l.replace(/-?\$?\d+\.\d{2}\s*[A-Z]{0,2}\s*$/, '').replace(/^\d+\s*(@|x)\s*/i, '').replace(/\s{2,}/g, ' ').trim();
     if (!s) return;
     const parts = s.split(/\s*[|,]\s*/), name = parts.length > 1 ? parts[0] : s;
@@ -1456,7 +1458,7 @@ document.addEventListener('visibilitychange', pullNow); window.addEventListener(
   const lab = { plus: 'Add one', minus: 'Take one off', done: 'Mark bought', pmadd: 'Add one', cart1: 'Mark in cart', uncart: 'Take out of cart' };
   const fix = () => {
     document.querySelectorAll('label').forEach(l => { const f = l.nextElementSibling; if (f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && !f.getAttribute('aria-label')) f.setAttribute('aria-label', l.textContent.trim()); });
-    document.querySelectorAll('textarea:not([aria-label])').forEach(t => t.setAttribute('aria-label', t.placeholder || 'Text'));
+    document.querySelectorAll('textarea:not([aria-label])').forEach(t => t.setAttribute('aria-label', t.id === 'bk' ? 'Backup text' : (t.placeholder || 'Text')));
     document.querySelectorAll('[data-a=theme]').forEach(x => { x.setAttribute('role', 'switch'); x.setAttribute('aria-checked', String(!!x.querySelector('.tg.y'))); });
     document.querySelectorAll('[data-a]').forEach(x => {
       if (!/^(BUTTON|A|LABEL|INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && !x.hasAttribute('role') && x.dataset.a !== 'ovl') { x.setAttribute('role', 'button'); x.tabIndex = 0; }
@@ -1466,6 +1468,8 @@ document.addEventListener('visibilitychange', pullNow); window.addEventListener(
     const sh = document.querySelector('.sheet'), app = document.getElementById('app');
     if (sh) { sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); const h = sh.querySelector('h2'); if (h && !sh.getAttribute('aria-label')) sh.setAttribute('aria-label', h.textContent.trim()); }
     if (app) { if (sh) app.setAttribute('inert', ''); else app.removeAttribute('inert'); }
+    document.querySelectorAll('#layer nav').forEach(n => { if (sh) n.setAttribute('inert', ''); else n.removeAttribute('inert'); });
+    if (sh && !sh.contains(document.activeElement)) { sh.setAttribute('tabindex', '-1'); try { sh.focus({ preventScroll: true }); } catch (e) {} }
     const t = document.getElementById('toast'); if (t) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
   };
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); e.target.click(); } });
