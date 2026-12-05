@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Restock</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Restock">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+/* Restock design system: iOS 26-style Liquid Glass, SF type, inset grouped lists. */
+:root{
+--bg:#F2F2F7;--card:#FFFFFF;--field:#FFFFFF;--sheet:#F2F2F7;--ink:#000;--mute:rgba(60,60,67,.62);--ter:rgba(60,60,67,.3);--line:rgba(60,60,67,.16);--fill:rgba(118,118,128,.12);
+--g:#0E7F56;--g2:#30D158;--gt:rgba(14,127,86,.12);--red:#FF3B30;--warn:#C93400;--warnt:rgba(255,149,0,.16);--on:#FFFFFF;
+--glass:rgba(255,255,255,.62);--glassb:rgba(255,255,255,.75);--glassh:rgba(255,255,255,.9);--shadow:0 10px 36px rgba(0,0,0,.10),0 2px 6px rgba(0,0,0,.05);
+--ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.34,1.56,.64,1);
+--font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",system-ui,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--rounded:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+color-scheme:light}
+:root[data-theme="dark"]{--bg:#000;--card:#1C1C1E;--field:#2C2C2E;--sheet:#1C1C1E;--ink:#fff;--mute:rgba(235,235,245,.6);--ter:rgba(235,235,245,.3);--line:rgba(84,84,88,.6);--fill:rgba(118,118,128,.24);--g:#34D399;--gt:rgba(52,211,153,.16);--red:#FF453A;--warn:#FF9F0A;--warnt:rgba(255,159,10,.18);--on:#00160D;--glass:rgba(32,32,35,.58);--glassb:rgba(255,255,255,.12);--glassh:rgba(255,255,255,.14);--shadow:0 10px 36px rgba(0,0,0,.5);color-scheme:dark}
+html,body{margin:0;min-height:100%;overflow-x:clip;overscroll-behavior-x:none}
+/* manipulation: taps fire instantly (no double-tap-zoom wait) */
+html{background:var(--bg);transition:background-color .45s;touch-action:manipulation;-webkit-text-size-adjust:100%}
+html.sheeted{background:#000}
+html.instant,html.instant *,html.instant *::before,html.instant *::after{transition:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:transparent;color:var(--ink);font:400 17px/1.29 var(--font);letter-spacing:-.41px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+button{font:inherit;letter-spacing:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;transition:transform .4s var(--spring),opacity .2s,background-color .25s,color .2s}
+button:active{transform:scale(.96)}
+input,select,textarea{font:inherit;color:var(--ink);letter-spacing:inherit}
+#app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 6px) 20px calc(130px + env(safe-area-inset-bottom,0px));transform-origin:50% var(--oy,0px);transition:transform .5s var(--ease),border-radius .5s var(--ease)}
+html.sheeted #app{transform:scale(.93);border-radius:30px;overflow:hidden;will-change:transform}
+
+/* Type */
+h1{font:700 34px/41px var(--display);letter-spacing:-.6px;margin:2px 0 0}
+h2{font:700 22px/28px var(--display);letter-spacing:-.4px;margin:28px 4px 10px}
+h2.grp{font:600 20px/25px var(--display);letter-spacing:-.4px;color:var(--ink);margin:28px 4px 10px}
+h2.grp span{font-weight:500;color:var(--mute);margin-left:4px}
+.sub{color:var(--mute);font-size:15px;line-height:20px;letter-spacing:-.24px}
+.foot{margin:8px 16px 4px;font-size:13px;line-height:18px;letter-spacing:-.08px}
+.name{font-weight:600;font-size:17px;line-height:22px;letter-spacing:-.41px}
+.meta{color:var(--mute);font-size:15px;line-height:20px;letter-spacing:-.24px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta.sm{font-size:13px;line-height:18px;letter-spacing:-.08px;margin-top:1px}
+a{color:var(--g);font-weight:500;text-decoration:none}
+
+/* Header + glass controls */
+.top{margin-bottom:18px}
+.top .sub{font-size:17px;line-height:22px;margin-top:2px}
+.acts{display:flex;justify-content:flex-end;gap:10px;height:52px;align-items:center}
+.gbtn,nav .tb,.fabc{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:var(--shadow),inset 0 1px 0 var(--glassh),inset 0 0 0 .5px var(--glassb)}
+.gbtn{height:44px;min-width:44px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;font:600 15px var(--font);letter-spacing:-.24px;color:var(--ink)}
+.gbtn.ic{padding:0;width:44px}
+.gbtn svg{width:21px;height:21px;flex:none}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ter)}.dot.ok{background:#30D158}.dot.bad{background:#FF9F0A}
+.nb{position:fixed;top:0;left:0;right:0;z-index:6;height:calc(env(safe-area-inset-top,0px) + 48px);padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;font:600 17px var(--font);letter-spacing:-.41px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .25s,transform .4s var(--ease),visibility 0s .25s;pointer-events:none}
+.nb::before{content:"";position:absolute;inset:0 0 -20px;background:linear-gradient(var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent);z-index:-1}
+html.scrolled .nb{opacity:1;visibility:visible;transform:none;transition:opacity .25s,transform .4s var(--ease),visibility 0s}
+
+/* Controls */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 16px;margin:0 -20px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:99px;background:var(--fill);font:500 15px var(--font);letter-spacing:-.24px;white-space:nowrap;color:var(--ink);flex:none}
+.chip.on{background:var(--ink);color:var(--bg)}
+.search{width:100%;height:44px;padding:0 16px 0 40px;border-radius:99px;border:0;outline:none;background:var(--fill) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.3' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") 14px 50%/18px no-repeat;margin-bottom:14px;font-size:17px}
+.search::placeholder{color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 20px;border-radius:99px;background:var(--g);color:var(--on);font:600 17px var(--font);letter-spacing:-.41px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.btn.s{background:var(--fill);color:var(--g);box-shadow:none}
+.btn.sm{width:auto;min-height:36px;padding:0 16px;font-size:15px;letter-spacing:-.24px}
+.btn.del{background:transparent;color:var(--red);box-shadow:none}
+.btn:disabled{opacity:.45}
+a.btn{margin-top:14px}
+.badge{display:inline-flex;align-items:center;font:600 12px/1 var(--font);letter-spacing:0;padding:5px 9px;border-radius:99px;background:var(--gt);color:var(--g);white-space:nowrap;vertical-align:2px}
+.badge.w{background:var(--warnt);color:var(--warn)}
+.badge.d{background:var(--red);color:#fff}
+.add{width:34px;height:34px;border-radius:50%;background:var(--gt);color:var(--g);font:500 22px/1 var(--rounded);flex:none;display:grid;place-items:center}
+.add.in{background:var(--g);color:var(--on);font:700 14px/1 var(--rounded)}
+.step{display:flex;align-items:center;background:var(--fill);border-radius:99px;flex:none;height:34px}
+.step button{width:36px;height:34px;font:500 20px/1 var(--rounded);color:var(--ink)}
+.step b{min-width:16px;text-align:center;font:600 15px var(--rounded);font-variant-numeric:tabular-nums}
+.check{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ter);flex:none;display:grid;place-items:center;color:var(--on);font:700 13px/1 var(--rounded);transition:background-color .2s,border-color .2s,transform .4s var(--spring)}
+.check.y{background:var(--g);border-color:var(--g)}
+.done .name{text-decoration:line-through;color:var(--mute)}
+.done .grow{opacity:.65}
+.grow{transition:opacity .2s}
+.tg{width:51px;height:31px;border-radius:99px;background:var(--fill);position:relative;flex:none;transition:background-color .25s}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:left .35s var(--spring)}
+.tg.y{background:#34C759}.tg.y::after{left:22px}
+.chev{width:14px;height:14px;color:var(--ter);flex:none}
+
+/* Inset grouped lists */
+.group{background:var(--card);border-radius:26px;overflow:hidden;margin-bottom:10px}
+.row{position:relative;overflow:hidden}
+.row .bg{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;color:#fff;font:600 15px var(--font);background:#30A46C}
+.row .bg.r{background:var(--red)}
+.row.cat .bg.r{background:#8E8E93}
+.row.cat .fg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.fg.hold{transform:scale(.97);transition:transform .45s var(--ease)}
+.fg{position:relative;background:var(--card);border-radius:22px;padding:14px 16px;display:flex;align-items:center;gap:14px;touch-action:pan-y;transition:transform .45s var(--ease)}
+.fg.drag{transition:none;will-change:transform}
+.group .fg{border-radius:0}
+.row[data-id]{--sep:56px}
+/* Rows below the screen aren't laid out until you scroll near them, so long lists open fast */
+.group>.row{content-visibility:auto;contain-intrinsic-size:auto 90px}
+.group>*:not(:last-child) .fg::after,.group>.fg:not(:last-child)::after,.group>.opt:not(:last-child)::after{content:"";position:absolute;left:var(--sep,16px);right:0;bottom:0;height:.5px;background:var(--line)}
+.grow{flex:1;min-width:0}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:12px 16px;background:var(--card);text-align:left;font-size:17px;position:relative}
+.opt:active{transform:none;background:var(--fill)}
+.opt>span{color:var(--mute);display:flex;align-items:center;gap:8px}
+.opt.on>span{color:var(--g);font-weight:600}
+.empty{text-align:center;color:var(--mute);padding:56px 28px;font-size:15px;line-height:20px}
+.empty b{display:block;color:var(--ink);font:700 22px/28px var(--display);letter-spacing:-.4px;margin-bottom:6px}
+.bar{height:6px;border-radius:9px;background:var(--fill);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#34D399,var(--g));transition:width .5s var(--ease)}
+.bar.hot i{background:linear-gradient(90deg,#FF9F0A,#FF453A)}
+
+/* Cards and banners */
+.cartb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px;margin-bottom:12px;border-radius:24px;background:var(--card);text-align:left}
+.cartb b{font-weight:600}
+.cartb .badge{background:var(--g);color:var(--on);font-size:14px;padding:9px 14px}
+.cartb.fail{display:block;background:transparent;box-shadow:inset 0 0 0 1.5px var(--red)}
+.hero{position:relative;overflow:hidden;padding:22px 20px;border-radius:30px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#2FC98A 0%,transparent 55%),linear-gradient(150deg,#0F6B4A,#06281C);box-shadow:0 18px 40px -14px rgba(6,60,40,.6),inset 0 1px 0 rgba(255,255,255,.2)}
+.hero::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.09) 50%,transparent 62%);pointer-events:none}
+.hero .sub{color:rgba(255,255,255,.72)}
+.hero-n{font:700 48px/1 var(--rounded);letter-spacing:-1.2px}
+.hero-l{font:600 17px var(--font);margin:4px 0 4px}
+.hero .badge{background:rgba(255,255,255,.96);color:#06281C;font-size:15px;padding:11px 16px}
+
+/* Floating Liquid Glass tab bar */
+nav{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:10px;z-index:5;pointer-events:none;padding:0 14px}
+nav>*{pointer-events:auto}
+nav .tb{display:flex;padding:4px;border-radius:99px}
+nav .tb button{width:74px;height:56px;border-radius:99px;font:600 10px var(--font);letter-spacing:.05px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+nav .tb button.on{color:var(--g);background:var(--fill)}
+nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav i{position:absolute;top:4px;left:calc(50% + 5px);background:var(--red);color:#fff;font:600 11px/17px var(--font);min-width:17px;height:17px;border-radius:99px;padding:0 5px;font-style:normal;text-align:center}
+.fabc{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:var(--g)}
+.fabc svg{width:26px;height:26px;stroke-width:2.2}
+
+/* Sheets */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.ov.enter{animation:fade .35s ease both}.ov.enter .sheet{animation:up .55s var(--ease) both}
+.ov.leave{animation:fade .32s ease reverse both;pointer-events:none}.ov.leave .sheet{animation:up .36s var(--ease) reverse both}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet{--card:var(--field);position:relative;background:var(--sheet);width:100%;max-width:480px;max-height:calc(100% - env(safe-area-inset-top,0px) - 14px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:38px 38px 0 0;padding:32px 20px calc(28px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 40px rgba(0,0,0,.18)}
+.sheet::before{content:"";position:absolute;top:8px;left:50%;margin-left:-18px;width:36px;height:5px;border-radius:9px;background:var(--ter)}
+.sheet h2{font-size:20px;line-height:25px;margin:26px 4px 10px}
+.sheet>h2:first-child{font:700 28px/34px var(--display);letter-spacing:-.5px;margin:0 0 6px}
+.sheet ol{padding-left:22px!important}.sheet li{line-height:24px}
+label{display:block;font:400 13px/18px var(--font);letter-spacing:-.08px;color:var(--mute);margin:18px 16px 6px}
+.sheet input,.sheet select,.sheet textarea{width:100%;min-height:48px;padding:12px 16px;border-radius:14px;border:0;outline:none;background:var(--field);font-size:17px;-webkit-appearance:none;appearance:none;transition:box-shadow .2s}
+.sheet select{background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") right 14px center/16px no-repeat;padding-right:38px}
+.sheet textarea{min-height:110px;line-height:22px;resize:vertical}
+.sheet input:focus,.sheet select:focus,.sheet textarea:focus{box-shadow:0 0 0 3px var(--gt)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tour{text-align:center;padding:14px 6px 0}
+.appicon{width:88px;height:88px;border-radius:23px;margin:4px auto 22px;display:grid;place-items:center;background:radial-gradient(100% 100% at 30% 0%,#4BE3A3,transparent 60%),linear-gradient(160deg,#16A06A,#065238);box-shadow:0 16px 32px -10px rgba(6,82,56,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.appicon svg{width:46px;height:46px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tour h2{font:700 28px/34px var(--display);letter-spacing:-.5px;margin:0 0 10px}
+.tour p{color:var(--mute);font-size:17px;line-height:24px;margin:0 8px 26px}
+.dots{display:flex;gap:7px;justify-content:center;margin:0 0 24px}
+.dots i{width:7px;height:7px;border-radius:9px;background:var(--ter);transition:width .35s var(--ease)}.dots i.on{background:var(--ink);width:20px}
+.tour.fwd{animation:tfwd .4s var(--ease) both}.tour.back{animation:tback .4s var(--ease) both}
+@keyframes tfwd{from{opacity:0;transform:translateX(48px)}}
+@keyframes tback{from{opacity:0;transform:translateX(-48px)}}
+
+/* Dynamic Island toast */
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);background:#000;color:#fff;min-height:48px;padding:8px 10px 8px 10px;border-radius:99px;font:600 15px/19px var(--font);letter-spacing:-.24px;z-index:60;display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100% - 24px);box-shadow:0 14px 40px rgba(0,0,0,.3),inset 0 0 0 .5px rgba(255,255,255,.08);animation:island .6s var(--spring) both}
+.toast::before{content:"";width:28px;height:28px;border-radius:9px;flex:none;background:radial-gradient(100% 100% at 30% 0%,#4BE3A3,transparent 60%),linear-gradient(160deg,#16A06A,#065238)}
+.toast:not(:has(button)){padding-right:20px}
+/* touches pass through the notification (so it never blocks a sheet's grab handle), except on Undo */
+.toast{pointer-events:none}.toast button{pointer-events:auto}
+.toast button{color:#30D158;font-weight:600;background:rgba(255,255,255,.14);height:32px;padding:0 14px;border-radius:99px;flex:none}
+@keyframes island{from{opacity:0;transform:translateX(-50%) scale(.3,.55)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+.qrow[hidden]{display:none}
+
+/* Widget preview: iPhone 18 Pro, Dark Cherry */
+.wp{position:fixed;inset:0;background:var(--bg);overflow:auto;z-index:15;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.wp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:480px;margin:0 auto 10px}
+.wp-top .chip{padding:0 12px;font-size:14px}
+.wp-note{max-width:480px;margin:0 auto 22px;color:var(--mute);font-size:13px;text-align:center}
+.phone{position:relative;width:min(calc(100% - 28px),300px);height:min(640px,calc(100vh - 170px));min-height:480px;margin:0 auto 20px;border-radius:52px;overflow:hidden;padding:60px 20px 20px;background:radial-gradient(80% 50% at 15% 8%,#C24766 0%,transparent 70%),radial-gradient(90% 60% at 95% 95%,#2B0613 0%,transparent 70%),linear-gradient(160deg,#7A1D36,#2E0713 70%,#14030A);box-shadow:0 0 0 9px #050505,0 0 0 11px #5A1A2A,0 0 0 12px #1A080D,0 34px 60px -12px rgba(0,0,0,.55)}
+.di{position:absolute;top:12px;left:50%;width:76px;height:24px;margin-left:-38px;background:#000;border-radius:99px;z-index:4}
+.sbt{position:absolute;top:16px;left:34px;color:#fff;font:600 14px/1 var(--font);letter-spacing:-.2px}
+.sbr{position:absolute;top:16px;right:30px;width:24px;height:12px;border-radius:4px;border:1px solid rgba(255,255,255,.55)}
+.sbr::after{content:"";position:absolute;inset:1.5px 6px 1.5px 1.5px;background:#fff;border-radius:2px}
+.hs{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 16px}
+.appi{aspect-ratio:1;border-radius:24%;background:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.2)}
+.wgt{grid-column:span 2;grid-row:span 2;border-radius:24px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);color:#fff;padding:14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .5px rgba(255,255,255,.25),0 10px 24px rgba(0,0,0,.22)}
+.wgt-t{font:600 13px var(--font);opacity:.85}
+.wgt-n{font:700 46px/1 var(--rounded);letter-spacing:-1.2px}
+.wgt-s{font-size:12px;opacity:.75;margin-top:-10px}
+.wgt-b{background:#fff;color:#5A1A2A;border-radius:99px;padding:6px 12px;font:700 12px var(--font)}
+.ls{text-align:center;color:#fff;padding-top:8px}
+.ls-d{font:600 16px var(--font);opacity:.85}
+.ls-t{font:700 84px/1 var(--rounded);letter-spacing:-2.5px;margin-top:4px}
+.ls-w{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:20px}
+.lw,.lc{background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28)}
+.lw{display:flex;flex-direction:column;align-items:flex-start;border-radius:18px;padding:9px 14px;min-width:130px;text-align:left;font-size:12px}.lw b{font-size:14px}
+.lc{width:50px;height:50px;border-radius:50%;font:400 28px/1 var(--rounded)}
+.qk{position:fixed;inset:0;z-index:50}.qk .pit-ov{position:fixed}
+.pit-ov{position:absolute;inset:0;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:0 12px;z-index:2}
+.pit{width:100%;max-width:292px;min-width:0;max-height:74%;display:flex;flex-direction:column;background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);color:var(--ink);border-radius:32px;padding:16px 10px 10px;box-shadow:0 24px 60px rgba(0,0,0,.35),inset 0 1px 0 var(--glassh),inset 0 0 0 .5px var(--glassb)}
+.pit-hd{display:flex;justify-content:space-between;align-items:center;margin:0 6px 12px;font:700 22px var(--display);letter-spacing:-.4px}
+.pit-list{flex:1;overflow-y:auto;min-height:0;border-radius:22px}
+.pit .group{margin:0}
+.spin{width:34px;height:34px;margin:10px auto 24px;border-radius:50%;border:3px solid var(--fill);border-top-color:var(--g);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-p{font:600 15px var(--font);color:rgba(255,255,255,.92);margin:0 0 6px}
+.gbtn svg{stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.name,.meta,.sub{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script>
+/* ============ 1. DATA LAYER (swap Store for a real DB / user accounts later) ============ */
+function cleanState(o) {
+  if (!o || typeof o !== 'object' || !Array.isArray(o.products) || !Array.isArray(o.list) || !Array.isArray(o.maint)) return null;
+  const obj = x => x && typeof x === 'object' && !Array.isArray(x);
+  const str = x => (x === null || x === undefined) ? '' : String(x);
+  const num = (x, d, lo, hi) => { const n = typeof x === 'number' ? x : parseFloat(x); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+  const cats = typeof CATS !== 'undefined' ? CATS : ['Other'];
+  const today = new Date().toISOString().slice(0, 10);
+  o.products = o.products.filter(p => obj(p) && p.id && typeof p.name === 'string').map(p => ({ ...p, id: str(p.id), brand: str(p.brand), size: str(p.size), flavor: str(p.flavor), cat: cats.includes(p.cat) ? p.cat : 'Other', price: num(p.price, 0, 0, 100000) }));
+  o.maint = o.maint.filter(m => obj(m) && m.id && typeof m.name === 'string').map(m => ({ ...m, id: str(m.id), brand: str(m.brand), size: str(m.size), days: Math.round(num(m.days, 60, 1, 3650)), last: (typeof m.last === 'string' && /^d{4}-d{2}-d{2}/.test(m.last) && Number.isFinite(new Date(m.last).getTime())) ? m.last : today }));
+  o.recipes = (Array.isArray(o.recipes) ? o.recipes : []).filter(r => obj(r) && r.id && Array.isArray(r.ing)).map(r => ({ ...r, id: str(r.id), title: str(r.title), servings: str(r.servings), source: str(r.source), link: str(r.link), how: typeof r.how === 'string' ? r.how : '', ing: r.ing.filter(g => obj(g) && g.id && typeof g.t === 'string').map(g => ({ ...g, id: str(g.id), major: !!g.major })) }));
+  o.list = o.list.filter(i => obj(i) && i.id && i.type && (i.type !== 'p' || o.products.some(p => p.id === i.ref)) && (i.type !== 'm' || o.maint.some(m => m.id === i.ref))).map(i => ({ ...i, id: str(i.id), qty: Math.round(num(i.qty, 1, 1, 999)), done: !!i.done, carted: !!i.carted }));
+  if (!Array.isArray(o.orders)) o.orders = [];
+  o.orders = o.orders.filter(x => x && typeof x === 'object');
+  if (!Retailers[o.retailer]) o.retailer = 'kroger';
+  return o;
+}
+const Store = {
+  KEY: 'restock.v1',
+  load() { let r = null; try { r = localStorage.getItem(this.KEY); if (!r) return null; const o = cleanState(JSON.parse(r)); if (o) { this.last = r; return o; } } catch (e) {} try { if (r) localStorage.setItem(this.KEY + '.damaged', r); } catch (e) {} return null; },
+  save(s) { try { const j = JSON.stringify(s); localStorage.setItem(this.KEY, j); this.last = j; } catch (e) { const t = Date.now(); if (t - (this.warned || 0) > 15000) { this.warned = t; setTimeout(() => { try { toast('Couldn’t save. Your phone’s storage may be full.'); } catch (x) {} }, 0); } } }
+};
+
+/* ============ 2. RETAILER ADAPTERS (swap for real retailer APIs later) ============ */
+const Retailers = {
+  kroger:  { name: 'Kroger',  url: q => 'https://www.kroger.com/search?query=' + q },
+  walmart: { name: 'Walmart', url: q => 'https://www.walmart.com/search?q=' + q },
+  target:  { name: 'Target',  url: q => 'https://www.target.com/s?searchTerm=' + q },
+  costco:  { name: 'Costco',  url: q => 'https://www.costco.com/CatalogSearch?keyword=' + q }
+};
+// Resolve a household product to the active retailer. The catalog itself never changes.
+const exactFor = (it, rid) => (it.exacts && it.exacts[rid]) || it.exact || '';
+function matchAt(p, rid) {
+  const q = encodeURIComponent([p.brand, p.name, p.flavor, p.size].filter(Boolean).join(' '));
+  const ex = p.days ? p.size : exactFor(p, rid); return { exact: !!ex, label: ex ? 'Exact match: ' + ex : 'Closest match search', url: Retailers[rid].url(q) };
+}
+
+/* ============ 2b. CART ADAPTER ============ */
+// Prototype: cart sync is simulated locally. Replace sync() with a real retailer cart API call per retailer.
+const CartAdapter = {
+  checkoutUrl: rid => ({ kroger: 'https://www.kroger.com/cart', walmart: 'https://www.walmart.com/cart', target: 'https://www.target.com/co-cart', costco: 'https://www.costco.com/CheckoutCartView' }[rid])
+};
+function syncCart() {
+  // Every open restock item is pushed to the active retailer's cart automatically.
+  S.cart = S.cart || {};
+  const lines = S.list.filter(i => !i.done).map(i => {
+    const it = itemFor(i); return it && { id: i.id, name: it.name, brand: it.brand, flavor: it.flavor || '', size: it.size, qty: i.qty, exact: matchAt(it, S.retailer).exact };
+  }).filter(Boolean);
+  S.cart[S.retailer] = { lines, at: Date.now() };
+}
+// Rough cost of this week's list, from the last price paid for each product.
+function estimate() {
+  let t = 0, n = 0, miss = 0;
+  S.list.filter(i => !i.done).forEach(i => { const it = itemFor(i), pr = it ? +it.price || 0 : 0; if (pr > 0) { t += pr * i.qty; n++; } else miss++; });
+  return { t, n, miss };
+}
+function cartBanner() {
+  const open = S.list.filter(i => !i.done); if (!open.length) return '';
+  const n = open.length, inCart = open.filter(i => i.carted).length, est = estimate(), R = Retailers[S.retailer].name;
+  const total = est.n ? `<div class="hero-p">About $${est.t.toFixed(2)}${est.miss ? ' · ' + est.miss + ' without a price' : ''}</div>` : '';
+  return `<button class="cartb hero" data-a="cart"><div style="text-align:left"><div class="hero-n">${n}</div><div class="hero-l">${n === 1 ? 'item' : 'items'} to order</div>${total}<div class="sub">${inCart ? inCart + ' of ' + n + ' in your cart' : 'Tap to check them off as you add them to your cart.'}</div></div><span class="badge">${inCart ? 'Keep going' : 'Order'}</span></button>`;
+}
+
+/* ============ 2c. HOUSEHOLD SYNC (shared db when published; otherwise local only) ============ */
+const stab = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, y) => (o[y] = x[y], o), {}) : x);
+const STANDALONE = typeof claude === 'undefined';
+const Sync = {
+  db: null, user: null, me: null, names: {}, last: {}, err: '', hold: {}, seenAny: {},
+  base: null, unsubs: [], wunsubs: [], reqs: [], famDoc: null, seenReq: {},
+  parts: {
+    catalog: s => ({ products: s.products }),
+    recipes: s => ({ recipes: s.recipes || [] }),
+    list: s => ({ list: s.list, orders: s.orders || [], maint: s.maint, slot: s.slot || null }),
+    prefs: s => ({ hasKeurig: !!s.hasKeurig, retailer: s.retailer })
+  },
+  push() {
+    if (!this.db || !this.base) return;
+    for (const k in this.parts) {
+      const str = stab(this.parts[k](S)); if (str === this.last[k]) continue;
+      this.last[k] = str; this.err = ''; this.hold[k] = Date.now() + 1500; // ignore older copies that arrive just after our own save
+      this.db.doc(this.base + k).set(JSON.parse(str)).catch(e => { this.err = (e && e.code) || 'error'; });
+    }
+  },
+  stash: {}, stashT: {},
+  listen() {
+    const base = this.base;
+    for (const k in this.parts) this.unsubs.push(this.db.doc(base + k).onSnapshot(snap => {
+      if (this.base !== base) return;
+      if (!snap.exists) { this.push(); return; }
+      if (snap.metadata && snap.metadata.hasPendingWrites) return; // our own save echoing back
+      const d = snap.data(), str = stab(d);
+      if (str === this.last[k]) { this.stash[k] = null; this.seenAny[k] = true; return; }
+      // Just after our own save an older copy can still arrive. Hold the newest copy for a moment instead of dropping it,
+      // so a change someone else makes in those same seconds still lands.
+      const wait = (this.hold[k] || 0) - Date.now();
+      if (wait > 0) {
+        this.stash[k] = d; clearTimeout(this.stashT[k]);
+        this.stashT[k] = setTimeout(() => { const x = this.stash[k]; this.stash[k] = null; if (x && this.base === base && stab(x) !== this.last[k]) this.apply(k, x); }, wait + 50);
+        return;
+      }
+      this.apply(k, d);
+    }, e => { this.err = (e && e.code) || 'error'; }));
+  },
+  apply(k, d) {
+    const str = stab(d), wasSeen = !!this.seenAny[k]; this.seenAny[k] = true;
+    this.last[k] = str; const before = k === 'list' && wasSeen ? S.list.map(i => ({ ...i })) : null; Object.assign(S, JSON.parse(str)); /* copy: synced data can arrive read-only */ syncMaintenance(); syncCart(); save();
+    if (before) { this.loadNames().then(() => notifyAdds(before, S.list, nameOf, this.me)); }
+    if (!(sheet && ['p', 'm', 'rf', 'rimp', 'rcpt', 'family'].includes(sheet.k))) render(); // don’t wipe a form someone is typing in
+    this.push(); this.loadNames();
+  },
+  // Start sharing this phone's list with the family. pushFirst: this phone's copy goes up first (just joined).
+  start(pushFirst) {
+    this.stopData(); this.base = 'fam/' + S.fam.h + '/d/';
+    if (pushFirst) this.push();
+    this.listen();
+  },
+  stopData() { Object.values(this.stashT).forEach(clearTimeout); this.stash = {}; this.stashT = {}; this.unsubs.forEach(u => { try { u(); } catch (e) {} }); this.unsubs = []; this.base = null; this.last = {}; this.hold = {}; this.seenAny = {}; this.err = ''; },
+  stopAll() { this.stopData(); this.wunsubs.forEach(u => { try { u(); } catch (e) {} }); this.wunsubs = []; this.reqs = []; this.famDoc = null; },
+  // Watch the family: the owner sees join requests; someone who asked waits for approval.
+  watch() {
+    this.stopAll();
+    const f = S.fam; if (!f || !this.db || !this.me) return;
+    const root = this.db.doc('fam/' + f.h);
+    this.wunsubs.push(root.onSnapshot(sn => {
+      const d = sn.exists ? sn.data() : null;
+      if (d && !d.closed) { this.famDoc = d; if (sheet && sheet.k === 'family') render(); return; }
+      if (S.fam === f && f.role === 'member' && !sn.metadata.fromCache) famLost('The family list was turned off. Your list stays on this phone.');
+    }, () => {}));
+    this.wunsubs.push(root.collection('req').onSnapshot(q => {
+      this.reqs = q.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (f.role === 'owner') this.reqs.filter(r => r.status === 'waiting' && !this.seenReq[r.id]).forEach(r => { this.seenReq[r.id] = 1; toast((r.name || 'Someone') + ' wants to join your family list'); });
+      if (!(sheet && sheet.k === 'family' && !S.fam)) render();
+    }, () => {}));
+    if (f.role === 'owner') {
+      this.start(false);
+    } else {
+      this.wunsubs.push(root.collection('req').doc(this.me).onSnapshot(async sn => {
+        if (S.fam !== f) return;
+        const st = sn.exists ? sn.data().status : 'gone';
+        if (st === 'ok') {
+          if (f.status !== 'ok') { f.status = 'ok'; save(); await famMerge(); this.start(true); render(); toast('You’re in. Your list is now shared with ' + (f.owner || 'your family') + '.'); }
+          else if (!this.base) this.start(false);
+        } else if (st === 'no') famLost((f.owner || 'The family') + ' didn’t approve your request.');
+        else if ((st === 'removed' || st === 'gone') && f.status === 'ok' && !sn.metadata.fromCache) famLost('You were removed from the family list. Your list stays on this phone.');
+      }, () => {}));
+    }
+  },
+  async init() {
+    try {
+      if (typeof claude === 'undefined') return;
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      if (!db) return;
+      this.db = db; this.user = user; this.me = user ? await user.id() : null;
+      if (this.me) await Cloud.load(db, this.me);
+      if (this.me) myName().then(n => { this.myName = n; });
+      this.watch(); render();
+    } catch (e) {}
+  },
+  async loadNames() {
+    if (!this.user) return;
+    const ids = [...new Set(S.list.map(i => i.by).filter(Boolean))].filter(id => !(id in this.names));
+    if (!ids.length || !this.user) return;
+    ids.forEach(id => { this.names[id] = ''; });
+    try { const ps = await this.user.profiles(ids); ids.forEach(id => { this.names[id] = (ps[id] && ps[id].name) || 'Someone'; }); render(); } catch (e) {}
+  }
+};
+
+/* Family sharing: one family password, no usernames.
+   Whoever sets it up approves each person who types the password in. Approved people can change the list. */
+async function famHash(pw) {
+  const txt = 'restock-family|' + pw.trim();
+  if (window.crypto && crypto.subtle) { const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt))); return [...b].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join(''); }
+  let h1 = 0x811c9dc5, h2 = 0x01000193; for (const c of txt) { h1 = Math.imul(h1 ^ c.charCodeAt(0), 16777619); h2 = Math.imul(h2 + c.charCodeAt(0), 2246822519); }
+  return ((h1 >>> 0).toString(16) + (h2 >>> 0).toString(16)).padStart(16, '0');
+}
+// Someone who just got approved keeps anything of theirs the family list doesn't have yet.
+async function famMerge() {
+  const base = 'fam/' + S.fam.h + '/d/', got = {};
+  for (const k in Sync.parts) { try { const sn = await Sync.db.doc(base + k).get(); if (sn.exists) got[k] = JSON.parse(JSON.stringify(sn.data())); } catch (e) {} }
+  const mine = { products: S.products.slice(), list: S.list.slice(), recipes: (S.recipes || []).slice() };
+  Object.assign(S, got.catalog || {}, got.recipes || {}, got.list || {}, got.prefs || {});
+  const key = p => [p.name, p.brand, p.flavor, p.size].map(x => String(x || '').toLowerCase().trim()).join('|');
+  const have = new Map(S.products.map(p => [key(p), p.id])), idMap = {};
+  mine.products.forEach(p => { const k = key(p); if (have.has(k)) idMap[p.id] = have.get(k); else { S.products.push(p); have.set(k, p.id); idMap[p.id] = p.id; } });
+  mine.list.filter(i => !i.done && i.type !== 'm').forEach(i => {
+    const ref = i.type === 'p' ? idMap[i.ref] : i.ref; if (!ref) return;
+    if (!S.list.some(x => !x.done && x.type === i.type && x.ref === ref)) S.list.push({ ...i, ref });
+  });
+  S.recipes = S.recipes || []; const rt = new Set(S.recipes.map(r => String(r.title).toLowerCase()));
+  mine.recipes.forEach(r => { if (!rt.has(String(r.title).toLowerCase())) S.recipes.push(r); });
+  syncMaintenance(); syncCart(); save();
+}
+function famLost(msg) { Sync.stopAll(); S.fam = null; save(); if (sheet && sheet.k === 'family') sheet = { k: 'family' }; render(); toast(msg); }
+const famWaiting = () => (S.fam && S.fam.role === 'owner' ? Sync.reqs.filter(r => r.status === 'waiting') : []);
+function famReqCard() {
+  const w = famWaiting(); if (!w.length) return '';
+  return w.map(r => `<div class="cartb" style="display:flex;gap:10px;align-items:center" data-key="fr-${esc(r.id)}"><div style="flex:1;text-align:left"><b>${esc(r.name || 'Someone')} wants to join</b><div class="sub">They typed your family password. If you allow it, they can see and change the list.</div></div><button class="chip" data-a="famdeny" data-v="${esc(r.id)}">Deny</button><button class="chip on" data-a="famallow" data-v="${esc(r.id)}">Allow</button></div>`).join('');
+}
+
+// The name someone typed when they synced with the family; otherwise their Claude name.
+function nameOf(id) {
+  if (S.fam && Sync.famDoc && Sync.famDoc.owner === id && Sync.famDoc.ownerName) return Sync.famDoc.ownerName;
+  const r = S.fam && Sync.reqs.find(x => x.id === id && x.name); return r ? r.name : Sync.names[id];
+}
+// Tell the person when someone else in the household adds things.
+function notifyAdds(before, after, nameOf, me) {
+  const had = new Set(before.map(i => i.id)), by = {};
+  after.forEach(i => { if (!had.has(i.id) && !i.done && i.by && i.by !== me) by[i.by] = (by[i.by] || 0) + 1; });
+  const ids = Object.keys(by); if (!ids.length) return;
+  const n = ids.reduce((a, k) => a + by[k], 0), who = ids.length === 1 ? (nameOf(ids[0]) || 'Someone') : 'Your family';
+  setTimeout(() => toast(who + ' added ' + n + (n === 1 ? ' item' : ' items') + ' to the list'), 150);
+}
+// Without Claude's user profiles, the name saved on an item is the name to show.
+if (STANDALONE) Sync.names = new Proxy({}, { get: (t, k) => (typeof k === 'string' ? k : undefined) });
+const since = t => { const n = Math.round((Date.now() - t) / 1000); return n < 10 ? 'just now' : n < 60 ? n + ' seconds ago' : Math.round(n / 60) + ' min ago'; };
+function syncLabel() { if (!S.fam) return 'Just me'; if (S.fam.status === 'waiting') return 'Waiting'; const w = famWaiting().length; return w ? w + (w === 1 ? ' request' : ' requests') : Sync.err ? 'Check' : Sync.base ? 'Synced' : 'Family'; }
+
+/* ============ 3. DEFAULTS ============ */
+const CATS = ['Pantry', 'Fridge', 'Cleaning', 'Paper & Bath', 'Personal Care', 'Pets', 'Other'];
+const day = 86400000;
+const boughtAgo = d => { if (!d) return ''; const n = Math.round((new Date(iso(Date.now())) - new Date(d)) / 86400000); return n <= 0 ? 'Bought today' : n === 1 ? 'Bought yesterday' : n < 14 ? 'Bought ' + n + ' days ago' : n < 60 ? 'Bought ' + Math.round(n / 7) + ' weeks ago' : 'Bought ' + Math.round(n / 30) + ' months ago'; };
+const iso = d => new Date(d).toISOString().slice(0, 10);
+const ago = n => iso(Date.now() - n * day);
+const uid = () => Math.random().toString(36).slice(2, 9);
+function seed() {
+  return {
+    retailer: 'kroger', hasKeurig: false, dark: null,
+    products: [
+      { id: 'p1', name: 'Whole milk', brand: 'Kroger', size: '1 gal', retailer: 'any', exact: 'Kroger Vitamin D Whole Milk', cat: 'Fridge' },
+      { id: 'p2', name: 'Free & Clear detergent', brand: 'Seventh Generation', size: '100 oz', retailer: 'any', exact: '', cat: 'Cleaning' },
+      { id: 'p3', name: 'Paper towels', brand: 'Bounty', size: '8 rolls', retailer: 'costco', exact: '', cat: 'Paper & Bath' },
+      { id: 'p4', name: 'Ground coffee', brand: 'Peet’s', size: '12 oz', retailer: 'any', exact: 'Peet’s Major Dickason’s Blend', cat: 'Pantry' },
+      { id: 'p5', name: 'Toothpaste', brand: 'Sensodyne', size: '4 oz', retailer: 'any', exact: '', cat: 'Personal Care' },
+      { id: 'p6', name: 'Dog food', brand: 'Purina Pro Plan', size: '30 lb', retailer: 'walmart', exact: '', cat: 'Pets' }
+    ],
+    maint: [
+      { id: 'm1', name: 'Brita filter', brand: 'Brita', size: 'Standard 2-pack', days: 60, last: ago(70), cat: 'Cleaning', needs: '', dismissed: false },
+      { id: 'm2', name: 'Furnace air filter', brand: 'Filtrete', size: '20x25x1', days: 90, last: ago(30), cat: 'Other', needs: '', dismissed: false },
+      { id: 'm3', name: 'Refrigerator water filter', brand: 'Samsung', size: 'DA29-00020B', days: 180, last: ago(100), cat: 'Fridge', needs: '', dismissed: false },
+      { id: 'm4', name: 'Water softener salt', brand: 'Morton', size: '40 lb', days: 45, last: ago(20), cat: 'Other', needs: '', dismissed: false },
+      { id: 'm5', name: 'Keurig water filter', brand: 'Keurig', size: '2 pack', days: 60, last: ago(65), cat: 'Pantry', needs: '', dismissed: false },
+      { id: 'm6', name: 'Toothbrush', brand: '', size: '', days: 90, last: ago(0), cat: 'Personal Care', needs: '', dismissed: false }
+    ],
+    mig: { toothbrush: 1 },
+    list: []
+  };
+}
+/* ============ 3b. RECIPES (logic) ============ */
+// Spices and pantry staples are tagged "Pantry" so "Add main ingredients" skips them. Tags are editable per recipe.
+const STAPLE = /\b(salt|(?<!bell )pepper|paprika|cumin|oregano|basil|thyme|cinnamon|chili powder|chilli powder|garlic powder|onion powder|spices?|seasoning|cayenne|nutmeg|vanilla|baking soda|baking powder|sugar|flour|oil|vinegar|water|cornstarch|parsley|bay leaf|bay leaves|rosemary|turmeric|dill|sage|coriander|red pepper flakes)\b|\b(tsp|teaspoons?|pinch|dash)\b/i;
+const isMajor = t => !STAPLE.test(t);
+const UNITS = 'tsp|tbsp|teaspoons?|tablespoons?|cups?|oz|ounces?|lbs?|pounds?|g|kg|ml|l|cans?|packages?|pkgs?|cloves?|slices?|sticks?|pinch|dash|bunch|jars?|bottles?|bags?|boxes?|quarts?|pints?|gal|gallons?';
+function splitIng(t) {
+  const m = t.trim().match(new RegExp('^([\\d¼½¾⅓⅔][\\d\\s\\/.¼½¾⅓⅔-]*(?:\\s*(?:' + UNITS + ')\\b\\.?)?(?:\\s*\\([^)]*\\))?)\\s+(?:of\\s+)?(.+)$', 'i'));
+  return m ? { qty: m[1].trim(), name: m[2].trim() } : { qty: '', name: t.trim() };
+}
+function sampleRecipe() {
+  const lines = ['3 lbs ground beef', '1 tsp salt', '2 tbsp chili powder', '14 oz can beef broth', '2 cups shredded cheese', '12 corn tortillas'];
+  return { id: 'r_sample', title: 'Baked taco beef', servings: '6', source: 'Typed in', ing: lines.map((t, i) => ({ id: 'a' + (i + 1), t, major: isMajor(t) })),
+    how: 'Preheat the oven to 375°F.\nMix the beef with the salt and chili powder in a baking dish.\nPour in the broth and bake for 20 minutes.\nStir, top with cheese, and bake 5 more minutes.\nServe in warm tortillas.' };
+}
+// Adds one recipe ingredient to the weekly list. Reuses a catalog product when the name matches; otherwise adds a one-off line.
+function pushIng(r, ing) {
+  // Ordering a recipe again adds everything again: an existing line just goes up by one.
+  const key = 'r:' + r.id + ':' + ing.id, have = S.list.find(i => i.type === 'i' && i.ref === key);
+  if (have) { have.qty++; have.done = false; return true; }
+  const { qty, name } = splitIng(ing.t), clean = name.split(',')[0].replace(/\([^)]*\)/g, '').replace(/^(?:cans?|jars?|packages?|bottles?|bags?|boxes?)(?:\s+of)?\s+/i, '').trim(), lc = clean.toLowerCase();
+  const p = lc.length >= 3 && S.products.find(p => { const n = p.name.toLowerCase(); return n.length >= 3 && (lc.includes(n) || n.includes(lc)); });
+  if (p) {
+    const e = inList('p', p.id); p.uses = (p.uses || 0) + 1;
+    if (e) { e.qty++; e.done = false; } else S.list.push({ id: uid(), type: 'p', ref: p.id, qty: 1, done: false, by: Sync.me, rname: r.title });
+    return true;
+  }
+  S.list.push({ id: uid(), type: 'i', ref: key, item: { name: clean || ing.t, brand: '', size: qty }, qty: 1, done: false, by: Sync.me, rname: r.title });
+  return true;
+}
+function addRecipe(rid, mode) {
+  const r = S.recipes.find(x => x.id === rid); if (!r) return;
+  const pick = r.ing.filter(g => mode === 'all' || g.major), before = S.list.map(i => ({ ...i }));
+  if (!pick.length) { toast('No ' + (mode === 'all' ? '' : 'main ') + 'ingredients in this recipe yet'); return; }
+  pick.forEach(g => pushIng(r, g));
+  commit();
+  toast('Added ' + pick.length + (pick.length === 1 ? ' item' : ' items') + ' for ' + r.title, () => { S.list = before; commit(); });
+}
+// Only real web links, so a video opens in TikTok or the browser. "tiktok.com/..." gets https:// added.
+function cleanLink(s) {
+  let u = String(s || '').trim(); if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href.replace(/^http:/, 'https:') : ''; } catch (e) { return ''; }
+}
+const isVideo = u => /tiktok\.com|youtube\.com|youtu\.be|instagram\.com|facebook\.com|fb\.watch/i.test(u || '');
+function saveRecipe(f, id) {
+  const old = id ? S.recipes.find(x => x.id === id) : null, known = (sheet && sheet.v && sheet.v.ing) || [], used = new Set();
+  const ing = f.ing.split('\n').map(t => t.trim()).filter(Boolean).map(t => {
+    const prev = known.find(g => g.t === t && !used.has(g.id)), g = prev ? { ...prev } : { id: uid(), t, major: isMajor(t) };
+    used.add(g.id); return g;
+  });
+  const r = { id: id || uid(), title: f.title.trim(), servings: (f.servings || '').trim(), source: (f.source || '').trim(), link: cleanLink(f.link), ing, how: (f.how || '').trim() };
+  if (old) Object.assign(old, r); else S.recipes.unshift(r);
+  sheet = { k: 'rview', id: r.id }; commit();
+}
+// Turns pasted text (website, message, caption or transcript) into a recipe draft without any AI.
+function localParse(txt) {
+  const lines = txt.split('\n').map(l => l.replace(/^[\s•*\-–·]+/, '').trim()).filter(Boolean);
+  const isIngHead = /^ingredients?:?$/i, isHowHead = /^(instructions?|directions?|method|steps?|preparation):?$/i;
+  const looksIng = l => /^[\d¼½¾⅓⅔]/.test(l) && !/^\d+[.)]\s/.test(l) && l.length < 90, hasHeads = lines.some(l => isIngHead.test(l));
+  let title = '', mode = ''; const ing = [], how = [];
+  lines.forEach((l, i) => {
+    if (isIngHead.test(l)) { mode = 'i'; return; }
+    if (isHowHead.test(l)) { mode = 'h'; return; }
+    if (/^serv(?:es|ings?)\b/i.test(l) && l.length < 25) return;
+    if (!title && i === 0 && !looksIng(l) && l.length < 80 && (hasHeads || lines.length > 2)) { title = l; return; }
+    if (mode === 'i') ing.push(l);
+    else if (mode === 'h') how.push(l.replace(/^\d+[.)]\s*/, ''));
+    else if (!hasHeads && looksIng(l)) ing.push(l);
+    else how.push(l.replace(/^\d+[.)]\s*/, ''));
+  });
+  const sv = txt.match(/serv(?:es|ings?)\D{0,3}(\d+)/i);
+  return { title, servings: sv ? sv[1] : '', source: 'Pasted', ing: ing.map(t => ({ id: uid(), t, major: isMajor(t) })), how: how.join('\n') };
+}
+// With Claude available, messy text (a video transcript, say) becomes a clean recipe. The result is only a draft you review.
+async function aiRecipe(txt) {
+  const out = await Sync.sample.json(
+    'Turn the text below into a recipe. The text may be a web page, a message, a video caption or an audio transcript, so it can be messy. Reply with only JSON in this shape: {"title": string, "servings": string, "ingredients": [{"line": string, "main": boolean}], "steps": [string]}. "line" is the ingredient with its amount, like "3 lbs ground beef". Set main to false for spices, salt, pepper, oil, sugar, flour, water and other pantry staples, and true for meat, fish, broth, dairy, produce, canned goods and anything else a person would buy for this meal. Put oven temperatures and cooking times in the steps. Use only what the text says and do not invent ingredients or amounts. If the text has no recipe, reply {"title": "", "ingredients": [], "steps": []}.\n\nTEXT:\n' + txt.slice(0, 20000));
+  if (!out || !Array.isArray(out.ingredients) || !out.ingredients.length) return null;
+  return { title: String(out.title || '').trim(), servings: String(out.servings || ''), source: 'Clipped',
+    ing: out.ingredients.map(g => ({ id: uid(), t: String((g && g.line) || '').trim(), major: !g || g.main !== false })).filter(g => g.t),
+    how: (Array.isArray(out.steps) ? out.steps : []).map(x => String(x).trim()).filter(Boolean).join('\n') };
+}
+
+/* ============ 3c. RECEIPT IMPORT ============ */
+// Turns a pasted receipt, order email or order history into clean catalog products. Claude does it when available; otherwise a simple cleanup runs.
+const JUNK = /\b(sub\s?total|total|tax|balance|change|cash|visa|mastercard|amex|debit|credit|coupon|savings?|saved|discount|points?|fuel|bag fee|tender|payment|refund|cashier|thank|store\s?#|order\s?#|subtotal)\b/i;
+function localReceipt(txt) {
+  const tc = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()), out = [];
+  txt.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    if ((JUNK.test(l) && !/^total\s+[a-z]{3}/i.test(l)) || !/[a-z]{3}/i.test(l)) return;
+    const pm = l.match(/(\d+\.\d{2})\s*[A-Z]{0,2}\s*$/), s = l.replace(/-?\$?\d+\.\d{2}\s*[A-Z]{0,2}\s*$/, '').replace(/^\d+\s*(@|x)\s*/i, '').replace(/\s{2,}/g, ' ').trim();
+    if (!s) return;
+    const parts = s.split(/\s*[|,]\s*/), name = parts.length > 1 ? parts[0] : s;
+    out.push({ name: /[a-z]/.test(name) ? name : tc(name), brand: parts[1] || '', size: parts[2] || '', cat: 'Other', price: pm ? Math.round(+pm[1] / Math.max(1, +((l.match(/^(\d+)\s*(?:@|x)\s*/i) || [0, 1])[1])) * 100) / 100 : 0 });
+  });
+  return out;
+}
+async function aiReceipt(txt, imgs) {
+  const out = await Sync.sample.json(
+    (imgs ? 'The attached photos show a grocery receipt or order history.' : 'Below is a grocery receipt, order confirmation or order history that a shopper pasted.') + ' It may be messy, with store abbreviations (like "KRO VIT D MLK GAL"), prices, quantities, coupons, totals and payment lines. List each distinct product they bought. Reply with only JSON in this shape: {"items": [{"name": string, "brand": string, "flavor": string, "size": string, "cat": string, "price": number}]}. "name" is a plain everyday product name like "Whole milk" or "Paper towels". "brand" is the brand if the text shows one, with store abbreviations spelled out ("KRO" is Kroger, "PS" is Private Selection, "SMPL TRTH" is Simple Truth), otherwise "". "size" is the size or count if shown, like "1 gal" or "12 ct", otherwise "". "flavor" is the flavor, scent or variety if the text shows one, like "Sparkling Orange", "Original" or "Lavender", with abbreviations spelled out, otherwise "". Keep it out of "name": a Celsius energy drink in Sparkling Orange is name "Energy drink", brand "Celsius", flavor "Sparkling Orange". The same product in two flavors is two separate items. "price" is what one unit cost on this receipt, as a number like 3.49 (if it shows a quantity and a line total, divide), or null if no price is shown. "cat" is exactly one of: Pantry, Fridge, Cleaning, Paper & Bath, Personal Care, Pets, Other. Do not list totals, tax, coupons, savings, fuel points, bag fees or payment lines as products. List each product once even if it was bought more than once. Do not invent products that are not in the text. If there are none, reply {"items": []}.' + (imgs ? '' : '\n\nTEXT:\n' + txt.slice(0, 20000)), imgs ? { images: imgs } : undefined);
+  if (!out || !Array.isArray(out.items)) return null;
+  return normItems(out.items);
+}
+// Phone photos are large: shrink them before sending, keeping enough detail to read small receipt print.
+const shrink = f => new Promise(res => {
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { const k = Math.min(1, 2400 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b || f), 'image/jpeg', 0.85); };
+  img.onerror = () => { URL.revokeObjectURL(u); res(f); };
+  img.src = u;
+});
+const normItems = arr => (Array.isArray(arr) ? arr : []).map(g => ({ name: String((g && g.name) || '').trim(), brand: String((g && g.brand) || '').trim(), flavor: String((g && g.flavor) || '').trim(), size: String((g && g.size) || '').trim(), cat: CATS.includes(g && g.cat) ? g.cat : 'Other', price: +(g && g.price) > 0 ? Math.round(+g.price * 100) / 100 : 0 })).filter(g => g.name);
+// In this preview Claude reads the receipt. The App Store version reads it on the phone itself (no server, no running costs).
+async function cleanReceipt(txt, imgs) {
+  if (Sync.sample) return aiReceipt(txt, imgs);
+  return null;
+}
+// Same product = same name, and brand, flavor and size don't conflict (a blank one counts as a match).
+// A different size or flavor is a new product; anything already in the catalog is never added again.
+const nrm = s => String(s || '').toLowerCase().replace(/\bfl\.?\s*oz\b/g, 'oz').replace(/\bounces?\b/g, 'oz').replace(/\bcount\b/g, 'ct').replace(/[^a-z0-9.]/g, '');
+const same = (a, b) => !nrm(a) || !nrm(b) || nrm(a) === nrm(b);
+const nameEq = (p, g) => [nrm(p.name), nrm((p.brand || '') + p.name)].some(x => x === nrm(g.name) || x === nrm((g.brand || '') + g.name));
+const sameProduct = (p, g) => nameEq(p, g) && same(p.brand, g.brand) && same(p.flavor, g.flavor) && same(p.size, g.size);
+function markReceipt(items) {
+  const kept = [];
+  items.forEach(g => { if (!kept.some(k => sameProduct(k, g))) kept.push(g); });
+  return kept.map(g => { const m = S.products.find(p => sameProduct(p, g)); return { ...g, dup: !!m, match: m ? m.id : null, on: !m }; });
+}
+
+let S = Store.load() || seed();
+function migrate() {
+if (!S.recipes) S.recipes = [sampleRecipe()];
+// Exact matches are now saved per retailer, so the catalog keeps working when the store changes.
+S.products.forEach(p => { if (p.exact) { p.exacts = p.exacts || {}; p.exacts[p.retailer && p.retailer !== 'any' ? p.retailer : 'kroger'] = p.exact; p.exact = ''; } });
+// One-time additions for households that already exist. Each runs once, so a deleted item doesn't come back.
+S.mig = S.mig || {};
+if (!S.mig.toothbrush) {
+  S.mig.toothbrush = 1;
+  // The Keurig filter used to hide behind a "We have a Keurig" switch. Now it's a normal item; if it was hidden, start its timer today.
+  S.maint.forEach(m => { if (m.needs === 'keurig') { if (!S.hasKeurig) m.last = iso(Date.now()); m.needs = ''; } });
+  if (!S.maint.some(m => /toothbrush/i.test(m.name))) S.maint.push({ id: 'm6', name: 'Toothbrush', brand: '', size: '', days: 90, last: ago(0), cat: 'Personal Care', needs: '', dismissed: false });
+}
+if (!S.mig.keurig2) { S.mig.keurig2 = 1; S.maint.forEach(m => { if (m.needs === 'keurig') { if (!S.hasKeurig) m.last = iso(Date.now()); m.needs = ''; } }); }
+}
+migrate();
+// Saved on the phone, and also to the person's own private space in Claude. Phones and home-screen web apps
+// can wipe a web page's storage, so the copy in Claude is what brings everything back the next time it opens.
+const Cloud = {
+  ref: null, ready: false, busy: false, again: false, t: 0,
+  async load(db, me) {
+    try {
+      this.ref = db.doc('data/users/' + me + '/state');
+      const sn = await this.ref.get(), d = sn.exists ? sn.data() : null, st = d && d.s ? JSON.parse(d.s) : null;
+      if (st && (st.savedAt || 0) > (S.savedAt || 0)) { S = st; migrate(); syncMaintenance(); syncCart(); Store.save(S); render(); }
+    } catch (e) { setTimeout(() => this.load(db, me), 8000); return; } // couldn't read it: never save over it, try again shortly
+    this.ready = true; this.save();
+  },
+  save() { if (!this.ready || !this.ref) return; clearTimeout(this.t); this.t = setTimeout(() => this.write(), 600); },
+  async write() {
+    if (this.busy) { this.again = true; return; }
+    this.busy = true; try { await this.ref.set({ s: JSON.stringify(S), at: Date.now() }); } catch (e) {}
+    this.busy = false; if (this.again) { this.again = false; this.write(); }
+  },
+  flush() { if (this.ready && this.ref) { clearTimeout(this.t); this.write(); } }
+};
+// Only real changes made after the saved copy has loaded count as newer, so opening the app never overwrites it.
+const save = () => { if (Cloud.ready) S.savedAt = Date.now(); Store.save(S); Cloud.save(); };
+
+/* ============ 4. DOMAIN LOGIC ============ */
+const dueDate = m => new Date(new Date(m.last).getTime() + m.days * day);
+const daysLeft = m => Math.ceil((dueDate(m) - Date.now()) / day);
+const activeMaint = () => S.maint;
+function syncMaintenance() {
+  // Auto-add due maintenance items.
+  const act = activeMaint(), ids = new Set(act.map(m => m.id));
+  S.list = S.list.filter(i => i.type !== 'm' || ids.has(i.ref));
+  act.forEach(m => {
+    if (daysLeft(m) <= 0 && !m.dismissed && !S.list.some(i => i.type === 'm' && i.ref === m.id))
+      S.list.push({ id: 'm_' + m.id, type: 'm', ref: m.id, qty: 1, done: false });
+  });
+}
+const itemFor = i => i.type === 'i' ? i.item : i.type === 'p' ? S.products.find(p => p.id === i.ref) : S.maint.find(m => m.id === i.ref);
+const inList = (t, ref) => S.list.find(i => i.type === t && i.ref === ref);
+function addItem(t, ref) {
+  if (t === 'p') { const pp = S.products.find(x => x.id === ref); if (pp) pp.uses = (pp.uses || 0) + 1; }
+  const e = inList(t, ref);
+  if (e) { e.qty++; e.done = false; } else S.list.push({ id: uid(), type: t, ref, qty: 1, done: false, by: Sync.me });
+  commit();
+}
+// Adding shows a toast with Undo, so a stray tap or swipe is easy to take back.
+function addUndo(t, ref) {
+  const e = inList(t, ref), pp = t === 'p' ? S.products.find(x => x.id === ref) : null, prev = e ? { qty: e.qty, done: e.done } : null, uses = pp ? pp.uses : 0;
+  addItem(t, ref);
+  const it = itemFor({ type: t, ref }) || {};
+  toast('Added ' + (it.name || 'item'), () => {
+    const cur = inList(t, ref); if (!cur) return;
+    if (pp) pp.uses = uses;
+    if (prev) { cur.qty = prev.qty; cur.done = prev.done; } else S.list = S.list.filter(x => x.id !== cur.id);
+    commit();
+  });
+}
+function changeQty(id, d) { const i = S.list.find(x => x.id === id); if (!i) return; i.qty = Math.max(1, i.qty + d); commit(); }
+function removeItem(id) {
+  const i = S.list.find(x => x.id === id); if (!i) return;
+  const snap = { ...i }; S.list = S.list.filter(x => x.id !== id);
+  let m; if (i.type === 'm' && (m = S.maint.find(x => x.id === i.ref))) m.dismissed = true; // stays off list until replaced
+  commit(); toast('Removed from list', () => { S.list.push(snap); if (m) m.dismissed = false; commit(); });
+}
+// Takes one off this week's list. At one, the item comes off the list. The product stays in the catalog.
+function lessOne(pid) {
+  const ex = inList('p', pid); if (!ex) { toast('That isn’t on this week’s list'); return; }
+  if (ex.qty > 1) { ex.qty--; commit(); const p = S.products.find(x => x.id === pid); toast((p ? p.name : 'Item') + ' · ' + ex.qty + ' on your list', () => { ex.qty++; commit(); }); }
+  else removeItem(ex.id);
+}
+// Deletes a product from the catalog (and this week's list), with Undo.
+function deleteProduct(id) {
+  const p = S.products.find(x => x.id === id); if (!p) return;
+  const at = S.products.indexOf(p), ls = S.list.filter(i => i.type === 'p' && i.ref === id);
+  S.products = S.products.filter(x => x.id !== id); S.list = S.list.filter(i => !(i.type === 'p' && i.ref === id));
+  commit(); toast('Deleted ' + p.name, () => { S.products.splice(at, 0, p); ls.forEach(i => S.list.push(i)); commit(); });
+}
+// Purchase history: the last 12 purchase dates of each product, used to spot what's probably due.
+function markBought(p) {
+  const d = iso(Date.now()), h = p.hist && p.hist.length ? p.hist : (p.bought ? [p.bought] : []);
+  p.hist = h[h.length - 1] === d ? h : [...h, d].slice(-12); p.bought = d; delete p.snooze;
+}
+function unmarkBought(p) {
+  const d = iso(Date.now());
+  if (p.hist && p.hist[p.hist.length - 1] === d) { p.hist = p.hist.slice(0, -1); p.bought = p.hist[p.hist.length - 1] || ''; }
+}
+// Typical days between purchases (the middle gap, so one odd week doesn't throw it off). 0 until bought at least twice.
+function cadence(p) {
+  const h = [...new Set(p.hist || [])].sort(); if (h.length < 2) return 0;
+  const gaps = h.slice(1).map((d, i) => (new Date(d) - new Date(h[i])) / day).sort((a, b) => a - b);
+  const m = gaps[Math.floor(gaps.length / 2)]; return m >= 2 ? Math.round(m) : 0;
+}
+function dueSoon() {
+  const today = iso(Date.now());
+  return S.products.map(p => ({ p, c: cadence(p), since: p.bought ? Math.round((new Date(today) - new Date(p.bought)) / day) : 0 }))
+    .filter(x => x.c && !inList('p', x.p.id) && !(x.p.snooze && x.p.snooze > today) && x.since >= x.c - 2)
+    .sort((a, b) => b.since / b.c - a.since / a.c).slice(0, 8);
+}
+function dueHtml() {
+  const d = dueSoon();
+  if (!d.length) return S.products.some(p => cadence(p)) ? '' : `<h2 class="grp">Probably due</h2><div class="cartb" style="display:block"><b>Restock is learning your routine</b><div class="sub" style="margin-top:2px">Check items off as you buy them. Once you’ve bought something twice, Restock suggests it here when it’s about due again.</div></div>`;
+  return `<h2 class="grp">Probably due <span>${d.length}</span></h2><div class="group">${d.map(({ p, c, since }) => `<div class="fg" data-key="due-${p.id}"><div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc([p.brand, p.flavor].filter(Boolean).join(' · '))}</div><div class="meta sm">About every ${c} days · last bought ${since === 1 ? 'yesterday' : since + ' days ago'}</div></div><button class="chip" data-a="snz" data-v="${p.id}">Not yet</button><button class="add" data-a="add" data-v="${p.id}" aria-label="Add to this week">+</button></div>`).join('')}</div>`;
+}
+// Search bar at the top of the list: add anything from the catalog without switching tabs.
+function quickAdd() {
+  return `<div style="display:flex;gap:10px;align-items:center;margin-bottom:14px"><input class="search" id="qa" style="margin:0;flex:1" placeholder="Add to this week’s list" value="${esc(qa)}" autocomplete="off" enterkeyhint="done"></div><div id="qares">${qaResults()}</div>`;
+}
+function qaResults() {
+  const t = qa.trim(), words = t.toLowerCase().split(/\s+/).filter(Boolean);
+  const hits = !t ? [] : S.products.filter(p => { const s = [p.name, p.brand, p.flavor, p.size].join(' ').toLowerCase(); return words.every(w => s.includes(w)); })
+    .sort((a, b) => (b.uses || 0) - (a.uses || 0)).slice(0, 6);
+  const exact = S.products.some(p => p.name.toLowerCase() === t.toLowerCase());
+  return (t ? `<div class="group" style="margin:-4px 0 14px">${hits.map(p => { const e = inList('p', p.id);
+      return `<div class="fg" style="cursor:pointer" data-a="qaadd" data-v="${p.id}" data-key="qa-${p.id}"><div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc([p.brand, p.flavor, p.size].filter(Boolean).join(' · '))}</div></div><span class="add ${e ? 'in' : ''}">${e ? '×' + e.qty : '+'}</span></div>`; }).join('')}${exact ? '' : `<div class="fg" style="cursor:pointer" data-a="qanew" data-key="qa-new"><div class="grow"><div class="name" style="color:var(--g)">+ Add “${esc(t)}”</div><div class="meta">New product, saved to your catalog</div></div></div>`}</div>` : '');
+}
+
+/* ============ 5. UI STATE ============ */
+let wid = null, qq = '', tab = 'list', q = '', cat = 'All', sheet = null, toastEl = null, curTitle = '', tourDir = '', qa = '', sheetOpenAt = 0;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Changes show on screen first; saving and syncing run just after, so taps never wait on storage.
+let pending = false;
+function persist() { pending = false; save(); Sync.push(); Sync.loadNames(); }
+function commit() {
+  syncMaintenance(); syncCart(); render();
+  if (pending) return; pending = true;
+  const go = () => { if (pending) persist(); };
+  if (document.hidden) setTimeout(go, 0); else requestAnimationFrame(() => setTimeout(go, 0));
+}
+const flush = () => { if (pending) persist(); Cloud.flush(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+addEventListener('pagehide', flush);
+function toast(msg, undo) {
+  clearTimeout(toastEl);
+  $('#toast')?.remove();
+  document.body.insertAdjacentHTML('beforeend', `<div class="toast" id="toast">${esc(msg)}${undo ? '<button id="undo">Undo</button>' : ''}</div>`);
+  $('#undo')?.addEventListener('click', () => { undo(); $('#toast')?.remove(); });
+  toastEl = setTimeout(() => $('#toast')?.remove(), undo ? 6000 : 3500);
+}
+const ic = {
+  bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.1 11.2a2 2 0 0 1-2 1.8H8.1a2 2 0 0 1-2-1.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.3c2.3-.1 4 1.4 4.5 3.9"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  camera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  recipes: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/></svg>',
+  catalog: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>',
+  maint: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
+
+/* ============ 6. VIEWS ============ */
+function header(title, sub) {
+  curTitle = title;
+  const st = syncLabel(), dc = st === 'Synced' ? 'ok' : (st === 'Check' || st === 'Offline' || /request/.test(st)) ? 'bad' : '';
+  return `<div class="top"><div class="acts"><button class="gbtn ic" data-a="settings" aria-label="Settings">${ic.gear}</button></div><h1>${title}</h1><div class="sub">${sub}</div></div>`;
+}
+function catalogView() {
+  const used = ['All', ...CATS.filter(c => S.products.some(p => p.cat === c))];
+  return header('Catalog', `${S.products.length} ${S.products.length === 1 ? 'product' : 'products'} · same at every store`) +
+    `<input class="search" id="q" placeholder="Search your catalog" value="${esc(q)}">
+    <div class="chips">${used.map(c => `<button class="chip ${c === cat ? 'on' : ''}" data-a="cat" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>` +
+    `<button class="cartb" data-a="rcpt"><div style="text-align:left"><b>Import a receipt</b><div class="sub">Paste past orders and Restock adds the products for you</div></div><span class="badge">Paste</span></button>` +
+    `<div id="catres">${catResults()}</div>`;
+}
+function catResults() {
+  const ql = q.toLowerCase();
+  const items = S.products.filter(p => (cat === 'All' || p.cat === cat) &&
+    [p.name, p.brand, p.flavor || '', p.size].join(' ').toLowerCase().includes(ql));
+  const onList = new Map(S.list.filter(i => i.type === 'p').map(i => [i.ref, i]));
+  return (q.trim() && !S.products.some(p => p.name.toLowerCase() === q.trim().toLowerCase()) ? `<button class="cartb" data-a="quickp" style="margin-top:0"><div style="text-align:left"><b>+ Add “${esc(q.trim())}” to your catalog</b><div class="sub">Saves it and puts it on this week’s list</div></div><span class="badge">Add</span></button>` : '') +
+    (items.length ? catGroups(items).map(([title, list]) => (title ? `<h2 class="grp" data-key="cg-${title}">${title} <span>${list.length}</span></h2>` : '') + `<div class="group" data-key="cgl-${title || 'all'}">` + list.map(p => {
+      const e = onList.get(p.id), c = cadence(p);
+      return `<div class="row cat" data-pid="${p.id}"><div class="bg"><span>+ Add one</span><span>Take one off</span></div><div class="fg swipe"><div class="grow" data-a="edit" data-v="${p.id}">
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">${esc([p.brand, p.flavor, p.size].filter(Boolean).join(' · '))}</div>
+        <div class="meta sm">${isFrequent(p) ? (c <= 8 ? 'Every week' : 'About every ' + c + ' days') : esc(p.cat)}${p.price ? ' · $' + (+p.price).toFixed(2) : ''}${p.bought ? ' · ' + boughtAgo(p.bought) : ''}</div></div>
+        <button class="add ${e ? 'in' : ''}" data-a="add" data-v="${p.id}" aria-label="Add to restock list">${e ? '×' + e.qty : '+'}</button></div></div>`;
+    }).join('') + '</div>').join('') : `<div class="empty"><b>${S.products.length ? 'Nothing matches' : 'Your catalog is empty'}</b>${S.products.length ? 'Try another search or category.' : 'Save the products you buy again and again.'}</div>`);
+}
+// Frequently bought: things you buy at least every two weeks (and still do), most often first.
+const isFrequent = p => { const c = cadence(p); return c > 0 && c <= 14 && p.bought && (Date.now() - new Date(p.bought)) / day <= 42; };
+function catGroups(items) {
+  const freq = items.filter(isFrequent).sort((a, b) => cadence(a) - cadence(b) || (b.uses || 0) - (a.uses || 0));
+  if (!freq.length) return [['', items]];
+  const rest = items.filter(p => !isFrequent(p));
+  return [['Frequently bought', freq], ...(rest.length ? [[cat === 'All' ? 'Everything else' : esc(cat), rest]] : [])];
+}
+function catOf(i) { const it = itemFor(i); return i.type === 'i' ? 'Recipe ingredients' : i.type === 'm' ? 'Maintenance' : (it && it.cat) || 'Other'; }
+function groupHtml(open, row) {
+  const order = [...CATS.filter(c => c !== 'Other'), 'Maintenance', 'Recipe ingredients', 'Other'], g = {};
+  open.forEach(i => { const c = catOf(i); (g[c] = g[c] || []).push(i); });
+  const keys = [...order.filter(c => g[c]), ...Object.keys(g).filter(c => !order.includes(c))];
+  return keys.map(c => `<h2 class="grp" data-key="h-${esc(c)}">${esc(c)} <span>${g[c].length}</span></h2><div class="group" data-key="g-${esc(c)}">${g[c].map(row).join('')}</div>`).join('');
+}
+function listView() {
+  const open = S.list.filter(i => !i.done), done = S.list.filter(i => i.done);
+  const row = i => {
+    const it = itemFor(i); if (!it) return '';
+    const mt = i.type === 'm', mm = matchAt(it, S.retailer);
+    return `<div class="row" data-id="${i.id}"><div class="bg"><span>+ Add one</span><span>Remove</span></div>
+      <div class="fg swipe ${i.done ? 'done' : ''}">
+        <button class="check ${i.done ? 'y' : ''}" data-a="done" data-v="${i.id}" aria-label="Mark bought">${i.done ? '✓' : ''}</button>
+        <div class="grow"><div class="name">${esc(it.name)} ${mt ? '<span class="badge w">Maintenance</span>' : ''}</div>
+          <div class="meta">${esc([it.brand, it.flavor, it.size].filter(Boolean).join(' · '))}</div>${i.rname ? `<div class="meta sm" style="color:var(--g)">For ${esc(i.rname)}</div>` : ''}
+          ${i.carted && !i.done ? '<div class="meta" style="color:var(--g);font-weight:600">In cart ✓</div>' : ''}${i.by && (i.by === Sync.me || nameOf(i.by)) ? '<div class="meta">Added by ' + (i.by === Sync.me ? 'you' : esc(nameOf(i.by))) + '</div>' : ''}</div>
+        <div class="step"><button data-a="minus" data-v="${i.id}">−</button><b>${i.qty}</b><button data-a="plus" data-v="${i.id}">+</button></div></div></div>`;
+  };
+  return header('Restock', open.length ? open.length + (open.length === 1 ? ' item' : ' items') + ' this week' : 'All caught up this week') + famReqCard() + quickAdd() + cartBanner() + dueHtml() +
+    (S.list.length ? groupHtml(open, row) + (done.length ? `<h2 class="grp" data-key="h-bought">Bought <span>${done.length}</span></h2><div class="group" data-key="g-bought">${done.map(row).join('')}</div><button class="btn s" data-a="clear" style="margin-top:6px">Clear bought items</button>` : '')
+      : `<div class="empty"><b>Nothing to restock</b>Tap + on any product in your household catalog. Due maintenance items appear here on their own.</div>`);
+}
+/* ============ WIDGET PREVIEW (design preview of the native home / lock screen widget) ============ */
+function widgetHtml() {
+  if (wid.screen === 'quick') return `<div class="qk">${postitHtml()}</div>`;
+  const n = S.list.filter(i => !i.done).length, now = new Date(), home = wid.screen === 'home';
+  const time = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''), date = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  const body = home
+    ? `<div class="hs"><button class="wgt" data-a="wpop" aria-label="Restock widget"><span class="wgt-t">Restock</span><span class="wgt-n">${n}</span><span class="wgt-s">${n === 1 ? 'item' : 'items'} this week</span><span class="wgt-b">+ Add</span></button>${'<i class="appi"></i>'.repeat(12)}</div>`
+    : `<div class="ls"><div class="ls-d">${esc(date)}</div><div class="ls-t">${esc(time)}</div><div class="ls-w"><button class="lw" data-a="wpop" aria-label="Restock widget"><b>Restock</b><span>${n} this week</span></button><button class="lc" data-a="wpop" aria-label="Restock widget">+</button></div></div>`;
+  return `<div class="wp"><div class="wp-top"><button class="chip" data-a="wclose">‹ Back to app</button><div style="display:flex;gap:6px"><button class="chip ${home ? 'on' : ''}" data-a="wscreen" data-v="home">Home screen</button><button class="chip ${home ? '' : 'on'}" data-a="wscreen" data-v="lock">Lock screen</button></div></div>
+    <div class="wp-note">Design preview of the widget in the finished app. Tap the widget.</div>
+    <div class="phone"><i class="di"></i>${home ? `<span class="sbt">${esc(time)}</span>` : ''}<i class="sbr"></i>${body}${wid.open ? postitHtml() : ''}</div></div>`;
+}
+function postitHtml() {
+  const ids = wid.order || quickOrder(), items = ids.map(id => S.products.find(p => p.id === id)).filter(Boolean);
+  return `<div class="pit-ov" data-a="wpopbg"><div class="pit"><div class="pit-hd"><span>Restock</span><button class="chip on" data-a="wpopclose">Done</button></div><div class="pit-list">${items.length ? '<div class="group">' + items.map(p => { const e = inList('p', p.id);
+    return `<div class="row" data-pid="${p.id}"><div class="bg"><span>+ Add</span><span>Remove</span></div><div class="fg swipe" style="padding:8px 10px;cursor:pointer" data-a="qadd" data-v="${p.id}"><div class="grow"><div class="name" style="font-size:14px">${esc(p.name)}</div><div class="meta">${esc([p.brand, p.flavor, p.size].filter(Boolean).join(' · '))}</div></div>${e ? `<button class="chip" data-a="qminus" data-v="${p.id}" aria-label="Take one off">−</button><span class="badge">×${e.qty}</span>` : ''}<button class="add ${e ? 'in' : ''}" style="width:42px;height:42px;font-size:20px" data-a="qadd" data-v="${p.id}" aria-label="Add">+</button></div></div>`; }).join('') + '</div>' : '<div class="sub" style="padding:8px">Your catalog is empty.</div>'}</div></div></div>`;
+}
+function recipesView() {
+  const rs = S.recipes;
+  return header('Recipes', rs.length + ' saved') +
+    `<div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn sm" data-a="newr" style="flex:1">+ Type a recipe</button><button class="btn s sm" data-a="rimp" style="flex:1">Clip or paste</button></div>` +
+    (rs.length ? '<div class="group">' + rs.map(r => { const maj = r.ing.filter(g => g.major).length;
+      return `<div class="fg" style="display:block" data-key="r-${r.id}"><div style="display:flex;align-items:center;gap:10px;cursor:pointer" data-a="rview" data-v="${r.id}"><div class="grow"><div class="name">${esc(r.title)}</div><div class="meta">${r.ing.length} ingredients${r.servings ? ' · serves ' + esc(r.servings) : ''}${r.link ? (isVideo(r.link) ? ' · ▶ video' : ' · link') : ''}</div></div>${ic.chev}</div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="chip" style="background:var(--gt);color:var(--g);font-weight:600" data-a="radd" data-v="${r.id}|major">+ Main (${maj})</button><button class="chip" data-a="radd" data-v="${r.id}|all">+ Everything (${r.ing.length})</button></div></div>`; }).join('') + '</div>'
+      : `<div class="empty"><b>No recipes yet</b>Type one in, or paste a recipe or a cooking video’s caption.</div>`);
+}
+function maintView() {
+  const ms = activeMaint().sort((a, b) => daysLeft(a) - daysLeft(b));
+  return header('Maintenance', 'Replacement schedules for the things you forget') +
+    ms.map(m => {
+      const d = daysLeft(m), pct = Math.max(0, Math.min(100, 100 - d / m.days * 100));
+      return `<div class="fg" style="margin-bottom:8px;display:block" data-key="m-${m.id}"><div style="display:flex;gap:10px;align-items:center">
+        <div class="grow" data-a="editm" data-v="${m.id}"><div class="name">${esc(m.name)}</div>
+        <div class="meta">${esc([m.brand, m.size].filter(Boolean).join(' · '))} · every ${m.days} days</div></div>
+        <span class="badge ${d <= 0 ? 'd' : d <= 14 ? 'w' : ''}">${d <= 0 ? (d === 0 ? 'Due today' : -d + 'd overdue') : 'in ' + d + 'd'}</span></div>
+        <div class="bar ${d <= 0 ? 'hot' : ''}"><i style="width:${pct}%"></i></div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          ${inList('m', m.id) ? '<span class="sub" style="flex:1;align-self:center">On your restock list</span>' : `<button class="btn s sm" data-a="madd" data-v="${m.id}">Add to list</button><span style="flex:1"></span>`}
+          <button class="btn sm" data-a="replaced" data-v="${m.id}">Mark replaced</button></div></div>`;
+    }).join('') + `<button class="btn s" data-a="newm" style="margin-top:8px">+ Add maintenance item</button>`;
+}
+
+/* ============ 7. SHEETS ============ */
+const TOUR = [
+  ['This week’s list', 'Add things all week as you think of them. When it’s time to order, add everything to your cart on any store’s website or app and tick each one off in Restock. Then it clears for next week.'],
+  ['Your catalog', 'Save the things you buy again and again once. It stays the same at any store. Swipe right on a product to add one to this week’s list, left to take one off. Press and hold a product to edit or delete it.'],
+  ['Swipe to change it', 'On the list, swipe right to add one more and left to remove. Removing something has an Undo.'],
+  ['Swipe between tabs', 'Swipe left or right on a title, the tab bar or any empty space to move between Restock, Catalog, Recipes and Maintenance. Swiping on a product or list item still changes that item.']
+];
+function familySheet() {
+  const f = S.fam, msg = sheet.msg ? `<div class="sub" style="color:var(--red);margin:6px 2px 10px">${esc(sheet.msg)}</div>` : '';
+  const preview = Sync.db ? '' : '<div class="sub foot" style="margin-top:12px">In this preview, family sharing works when Restock is opened from its Claude link. In the App Store version, your family downloads Restock, joins on your home Wi-Fi with the password, and after that the list syncs anywhere through iCloud.</div>';
+  if (!f && sheet.mode === 'new') return `<h2 style="margin-top:0">Start a family list?</h2>
+    <div class="sub" style="margin-bottom:16px">Nobody uses that password yet. Start one with it, then have your family tap Sync with family and type the same password on your Wi-Fi.</div>
+    <button class="btn" data-a="famstart">Start family list</button><button class="btn s" data-a="famback" style="margin-top:8px">Try a different password</button>`;
+  if (!f) return `<h2 style="margin-top:0">Sync with family</h2>
+    <div class="sub" style="margin-bottom:12px">On the same Wi-Fi, everyone types their name and the same family password, and you all share one list and catalog. New people need an OK from whoever started it.</div>
+    <form id="ffam"><input name="me" required placeholder="Your name" value="${esc(sheet.me || Sync.myName || '')}" autocomplete="given-name" style="margin-bottom:10px">
+    <input name="pw" required minlength="6" placeholder="Family password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+    ${msg}<button class="btn" type="submit" style="margin-top:12px">Sync</button></form>
+    <button class="btn s" data-a="close" style="margin-top:8px">Not now</button>${preview}`;
+  if (f.status === 'waiting') return `<h2 style="margin-top:0">Waiting for approval</h2>
+    <div class="sub" style="margin-bottom:16px">${esc(f.owner || 'Whoever set up the family list')} needs to allow you. Once they do, this phone switches to the family list by itself, and anything already on your list gets added to it.</div>
+    <button class="btn s" data-a="famcancel">Cancel request</button><button class="btn s" data-a="close" style="margin-top:8px">Close</button>`;
+  const fname = 'Family list';
+  if (f.role === 'owner') {
+    const w = famWaiting(), ok = Sync.reqs.filter(r => r.status === 'ok');
+    return `<h2 style="margin-top:0">${fname}</h2><div class="sub" style="margin-bottom:6px">${Sync.err ? 'Changes aren’t saving right now. Check your connection.' : 'Everyone below shares the same list, catalog, recipes and maintenance. Each item shows who added it.'}</div>
+      ${w.length ? `<h2>Asking to join</h2><div class="group">${w.map(r => `<div class="fg" data-key="fw-${esc(r.id)}"><div class="grow"><div class="name">${esc(r.name || 'Someone')}</div><div class="meta">Typed your family password</div></div><button class="chip" data-a="famdeny" data-v="${esc(r.id)}">Deny</button><button class="chip on" data-a="famallow" data-v="${esc(r.id)}">Allow</button></div>`).join('')}</div>` : ''}
+      <h2>In your family</h2><div class="group"><div class="fg"><div class="grow"><div class="name">${esc(f.name || 'You')}</div><div class="meta">You · started this list</div></div></div>${ok.map(r => `<div class="fg" data-key="fm-${esc(r.id)}"><div class="grow"><div class="name">${esc(r.name || 'Someone')}</div><div class="meta">Can change the list</div></div><button class="chip" data-a="famremove" data-v="${esc(r.id)}">Remove</button></div>`).join('')}</div>
+      <div class="sub foot">To add someone, give them the family password. On your Wi-Fi, they tap Sync with family and type it, and you’ll be asked to allow them here.</div>
+      <button class="btn s" data-a="close" style="margin-top:14px">Done</button><button class="btn s" data-a="famoff" style="margin-top:8px;color:var(--red)">Turn off family sharing</button>`;
+  }
+  return `<h2 style="margin-top:0">${fname}</h2><div class="sub" style="margin-bottom:16px">${Sync.err ? 'Changes aren’t saving right now. Check your connection.' : 'You’re sharing one list, catalog, recipes and maintenance with ' + esc(f.owner || 'your family') + '. Anything you add or change shows up for everyone.'}</div>
+    <button class="btn s" data-a="close">Done</button><button class="btn s" data-a="famleave" style="margin-top:8px;color:var(--red)">Leave family list</button>`;
+}
+function sheetHtml() {
+  if (!sheet) return '';
+  if (sheet.k === 'tour') { const n = sheet.n || 0, last = n === TOUR.length - 1;
+    return `<div class="tour ${tourDir}" data-key="tour-${n}"><div class="appicon">${ic.bag}</div><h2>${TOUR[n][0]}</h2><p>${TOUR[n][1]}</p><div class="dots">${TOUR.map((_, i) => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div></div>
+    <button class="btn" data-a="tournext">${last ? 'Get started' : 'Next'}</button>${last ? '' : '<button class="btn s" data-a="tourdone" style="margin-top:8px">Skip</button>'}`; }
+  if (sheet.k === 'pmenu') {
+    const p = S.products.find(x => x.id === sheet.id); if (!p) return '';
+    const e = inList('p', p.id), meta = [p.brand, p.flavor, p.size].filter(Boolean).join(' · ') || p.cat;
+    return `<h2 style="margin-top:0">${esc(p.name)}</h2><div class="sub" style="margin-bottom:14px">${esc(meta)}${e ? ' · ×' + e.qty + ' on this week’s list' : ''}</div>
+    <div class="group"><button class="opt" data-a="pmadd" data-v="${p.id}">Add one to this week’s list<span>+</span></button>${e ? `<button class="opt" data-a="pmless" data-v="${p.id}">Take one off the list<span>−</span></button>` : ''}<button class="opt" data-a="edit" data-v="${p.id}">Edit product${ic.chev}</button></div>
+    <div class="group"><button class="opt" data-a="pmdel" data-v="${p.id}" style="color:var(--red)">Delete from catalog</button></div>
+    <button class="btn s" data-a="close" style="margin-top:6px">Cancel</button>`;
+  }
+  if (sheet.k === 'settings') return `<h2 style="margin-top:0">Settings</h2>
+    <div class="sub" style="margin:4px 2px 10px">Everything you add is saved on this phone only. Nothing is sent anywhere. Use “Back up or restore” to keep a copy.</div>
+    <div class="group" style="margin-top:18px"><button class="opt" data-a="rcpt">Import a receipt${ic.chev}</button><button class="opt" data-a="backup">Back up or restore${ic.chev}</button><button class="opt" data-a="tourshow">How to use Restock${ic.chev}</button></div>
+    <div class="group"><button class="opt" data-a="theme">Dark mode<i class="tg ${S.dark ? 'y' : ''}"></i></button></div>
+    <button class="btn s" data-a="close" style="margin-top:10px">Done</button>`;
+  if (sheet.k === 'rview') {
+    const r = S.recipes.find(x => x.id === sheet.id); if (!r) return '';
+    const maj = r.ing.filter(g => g.major).length, steps = r.how.split('\n').map(x => x.trim()).filter(Boolean);
+    return `<h2 style="margin-top:0">${esc(r.title)}</h2><div class="sub" style="margin-bottom:12px">${[r.servings ? 'Serves ' + r.servings : '', r.source].filter(Boolean).map(esc).join(' · ')}</div>
+    ${/^https:\/\//.test(r.link || '') ? `<a class="btn s" href="${esc(r.link)}" target="_blank" rel="noopener" style="margin:0 0 10px">${isVideo(r.link) ? '▶ Watch how to make it' : 'Open the recipe link'}</a>` : ''}
+    <button class="btn" data-a="radd" data-v="${r.id}|major">Add main ingredients (${maj})</button>
+    <button class="btn s" data-a="radd" data-v="${r.id}|all" style="margin-top:8px">Add everything (${r.ing.length})</button>
+    <div class="sub" style="margin:6px 2px 0">Main ingredients skip spices and pantry staples. Tap a tag to change it.</div>
+    <h2>Ingredients</h2>
+    <div class="group">${r.ing.map(g => { const li = S.list.find(i => i.type === 'i' && i.ref === 'r:' + r.id + ':' + g.id), on = !!li;
+      return `<div class="fg" style="padding:10px 12px 10px 16px;gap:10px" data-key="ing-${g.id}"><div class="grow">${esc(g.t)}</div><button class="chip ${g.major ? 'on' : ''}" data-a="rflip" data-v="${r.id}|${g.id}">${g.major ? 'Main' : 'Pantry'}</button><button class="add ${on ? 'in' : ''}" style="width:34px;height:34px;font-size:18px" data-a="radd1" data-v="${r.id}|${g.id}" aria-label="Add to restock">${on ? '×' + li.qty : '+'}</button></div>`; }).join('')}</div>
+    ${steps.length ? `<h2>Instructions</h2>
+    <ol style="padding-left:20px;margin:0">${steps.map(x => `<li style="margin-bottom:8px">${esc(x)}</li>`).join('')}</ol>` : ''}
+    <div style="display:flex;gap:8px;margin-top:18px"><button class="btn s" data-a="redit" data-v="${r.id}">Edit</button><button class="btn s" data-a="close">Close</button></div>`;
+  }
+  if (sheet.k === 'rf') {
+    const r = sheet.v || { title: '', servings: '', source: '', ing: [], how: '' };
+    return `<h2 style="margin-top:0">${r.id ? 'Edit recipe' : sheet.draft ? 'Check your recipe' : 'New recipe'}</h2>${sheet.draft ? '<div class="sub">Review it, fix anything that looks off, then save.</div>' : ''}
+    <form id="fr" data-id="${r.id || ''}">
+    <label>Recipe name</label><input name="title" required value="${esc(r.title)}" placeholder="Baked taco beef">
+    <div class="two"><div><label>Serves</label><input name="servings" value="${esc(r.servings)}" placeholder="6"></div><div><label>Source</label><input name="source" value="${esc(r.source)}" placeholder="Mom, TikTok, website"></div></div>
+    <label>Video or recipe link (optional)</label><input name="link" inputmode="url" autocapitalize="off" autocorrect="off" value="${esc(r.link || '')}" placeholder="Paste the TikTok or website link">
+    <label>Ingredients (one per line)</label><textarea name="ing" style="min-height:140px" placeholder="3 lbs ground beef&#10;1 tsp salt">${esc(r.ing.map(g => g.t).join('\n'))}</textarea>
+    <label>Instructions (optional, one step per line)</label><textarea name="how" style="min-height:140px" placeholder="Preheat the oven to 375°F.">${esc(r.how)}</textarea>
+    <button type="button" class="btn" data-a="fsave" style="margin-top:16px">Save recipe</button>${r.id ? '<button type="button" class="btn del" data-a="delr">Delete recipe</button>' : ''}<button type="button" class="btn s" data-a="close" style="margin-top:6px">Cancel</button></form>`;
+  }
+  if (sheet.k === 'rimp') return `<h2 style="margin-top:0">Clip or paste a recipe</h2>
+    <div class="sub" style="margin-bottom:10px">Paste a recipe from a website or message, or the caption or transcript of a cooking video. ${Sync.sample ? 'Claude pulls out the ingredients and steps.' : 'Restock sorts it into ingredients and steps.'}</div>
+    <textarea id="rtxt" style="min-height:160px" placeholder="Paste here"></textarea>
+    <button class="btn" id="rpb" data-a="rparse" style="margin-top:10px">Turn into a recipe</button>
+    <div class="sub" id="rst" style="margin-top:8px"></div>
+    <div class="sub" style="margin-top:10px">Tip: for a video recipe, paste the caption or the transcript.</div>
+    <button class="btn s" data-a="close" style="margin-top:10px">Cancel</button>`;
+  if (sheet.k === 'rcpt') {
+    if (sheet.busy) return `<h2 style="margin-top:0">Reading your receipt…</h2><div class="sub" style="margin-bottom:18px">This takes a few seconds.</div><div class="spin"></div>`;
+    if (!sheet.items) return `<h2 style="margin-top:0">Import a receipt</h2>${sheet.msg ? `<div class="sub" style="color:var(--red);margin-bottom:10px">${esc(sheet.msg)}</div>` : ''}
+    <div class="sub" style="margin-bottom:10px">Paste a receipt, an order confirmation email, or the item list from your past purchases at any store. ${Sync.sample ? 'Claude' : 'Restock'} cleans it up into products for your catalog.</div>
+    
+    <textarea id="rctxt" style="min-height:180px" placeholder="KRO VIT D MLK GAL   3.49&#10;BOUNTY PPR TWL 8RL   19.99"></textarea>
+    <button class="btn" id="rcb" data-a="rcparse" style="margin-top:10px">Clean it up</button>
+    <div class="sub" id="rcst" style="margin-top:8px"></div>
+    <button class="btn s" data-a="close" style="margin-top:10px">Cancel</button>`;
+    const n = sheet.items.filter(g => g.on).length, fresh = sheet.items.filter(g => !g.dup).length, have = sheet.items.length - fresh;
+    return `<h2 style="margin-top:0">Check your items</h2><div class="sub" style="margin-bottom:12px">${fresh ? fresh + ' new ' + (fresh === 1 ? 'product' : 'products') + '. Tap any to leave it out.' : 'Nothing new on this receipt.'}${have ? ' ' + have + ' already in your catalog ' + (have === 1 ? 'was' : 'were') + ' skipped' + (sheet.items.some(g => g.dup && g.price) ? ', and their prices will be updated.' : '.') : ''}</div>
+    ${fresh ? `<div class="group">${sheet.items.map((g, i) => g.dup ? '' : `<div class="fg" style="cursor:pointer;gap:12px" data-a="rctog" data-v="${i}" data-key="rc-${i}"><span class="check ${g.on ? 'y' : ''}">${g.on ? '✓' : ''}</span><div class="grow"><div class="name">${esc(g.name)}</div><div class="meta">${esc([g.brand, g.flavor, g.size, g.cat].filter(Boolean).join(' · '))}${g.price ? ' · $' + g.price.toFixed(2) : ''}</div></div></div>`).join('')}</div>` : (have ? '' : '<div class="empty"><b>No products found</b>Try pasting just the lines with the items on them.</div>')}
+    <button class="btn" data-a="rcadd" style="margin-top:8px" ${n || have ? '' : 'disabled'}>${n ? 'Add ' + n + ' to catalog' : 'Done'}</button>
+    <button class="btn s" data-a="rcagain" style="margin-top:8px">Paste something else</button>`;
+  }
+  if (sheet.k === 'backup') return `<h2 style="margin-top:0">Your data</h2><div class="sub" style="margin-bottom:10px">Your catalog and list are saved on this phone first. Copy a backup anytime, or paste one here to restore it.</div>
+    <textarea id="bk">${esc(JSON.stringify({ products: S.products, maint: S.maint, list: S.list, recipes: S.recipes || [], orders: S.orders || [], hasKeurig: !!S.hasKeurig, retailer: S.retailer }))}</textarea>
+    <button class="btn" data-a="copybackup" style="margin-top:10px">Copy backup</button><button class="btn s" data-a="restore" style="margin-top:8px">Restore from text above</button><button class="btn s" data-a="close" style="margin-top:8px">Done</button>`;
+  if (sheet.k === 'family') return familySheet();
+  if (sheet.k === 'placed') return `<h2 style="margin-top:0">Did you place your order?</h2><div class="sub" style="margin-bottom:14px">If yes, Restock saves the order and clears your list so you can start next week’s.</div><button class="btn" data-a="placed">Yes, start my next list</button><button class="btn s" data-a="later" style="margin-top:8px">Not yet</button>`;
+  if (sheet.k === 'cart') {
+    // Ordering: open your store's site or app, add each item, tap it here. Works with any store.
+    const open = S.list.filter(i => !i.done), est = estimate();
+    const todo = open.filter(i => !i.carted), got = open.filter(i => i.carted), n = open.length;
+    const line = i => { const it = itemFor(i); if (!it) return '';
+      return `<div class="fg" style="padding:12px 12px 12px 16px;gap:10px;cursor:pointer" data-a="${i.carted ? 'uncart' : 'cart1'}" data-v="${i.id}" data-key="c-${i.id}"><div class="grow"><div class="name">${esc(it.name)}${i.qty > 1 ? ' <span class="sub">×' + i.qty + '</span>' : ''}</div><div class="meta">${esc([it.brand, it.flavor, it.size].filter(Boolean).join(' · ')) || esc(catOf(i))}</div></div>${i.carted
+        ? `<span class="chip" style="background:var(--gt);color:var(--g);font-weight:600">In cart ✓</span>`
+        : `<span class="check"></span>`}</div>`; };
+    return `<h2 style="margin-top:0">Time to order</h2>
+    <div class="sub" style="margin:-4px 4px 12px">Open your store’s website or app and add each item to your cart. Tap it here as you go.</div>
+    <div class="sub" style="margin:0 4px">${got.length} of ${n} in your cart${est.n ? ' · about $' + est.t.toFixed(2) : ''}</div><div class="bar" style="margin:8px 0 14px"><i style="width:${n ? got.length / n * 100 : 0}%"></i></div>
+    ${todo.length ? `<div class="group">${todo.map(line).join('')}</div>` : (n ? '<div class="cartb" style="display:block;text-align:center"><b>Everything’s in your cart</b><div class="sub">Check out on your store’s site, then tap below.</div></div>' : '<div class="empty">Your list is empty.</div>')}
+    ${got.length ? `<h2 class="grp">In your cart <span>${got.length}</span></h2><div class="group">${got.map(line).join('')}</div>` : ''}
+    <button class="btn" data-a="placed" style="margin-top:6px">I’ve placed my order</button><button class="btn s" data-a="close" style="margin-top:8px">Close</button>`;
+  }
+  if (sheet.k === 'p') {
+    const p = sheet.v || { name: '', brand: '', size: '', retailer: 'any', exact: '', cat: 'Pantry' };
+    return `<h2 style="margin-top:0">${sheet.v ? 'Edit product' : 'Add product'}</h2><form id="f" data-id="${p.id || ''}">
+      <label>Product name</label><input name="name" required value="${esc(p.name)}" placeholder="Paper towels">
+      <div class="two"><div><label>Brand</label><input name="brand" value="${esc(p.brand)}" placeholder="Bounty"></div>
+      <div><label>Size or quantity</label><input name="size" value="${esc(p.size)}" placeholder="8 rolls"></div></div>
+      <label>Flavor, scent or variety (optional)</label><input name="flavor" value="${esc(p.flavor || '')}" placeholder="Sparkling Orange">
+      <label>Usual price (optional)</label><input name="price" inputmode="decimal" value="${p.price ? (+p.price).toFixed(2) : ''}" placeholder="3.49">
+      <label>Category</label><select name="cat">${CATS.map(c => `<option ${c === p.cat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      <button type="button" class="btn" data-a="fsave" style="margin-top:16px">Save product</button>
+      ${sheet.v ? '<button type="button" class="btn del" data-a="delp">Delete from catalog</button>' : ''}<button type="button" class="btn s" data-a="close" style="margin-top:6px">Cancel</button></form>`;
+  }
+  const m = sheet.v || { name: '', brand: '', size: '', days: 60, needs: '' };
+  return `<h2 style="margin-top:0">${sheet.v ? 'Edit maintenance item' : 'Add maintenance item'}</h2><form id="fm" data-id="${m.id || ''}">
+    <label>Item</label><input name="name" required value="${esc(m.name)}" placeholder="Smoke detector battery">
+    <div class="two"><div><label>Brand</label><input name="brand" value="${esc(m.brand)}"></div><div><label>Part or model number</label><input name="size" value="${esc(m.size)}" placeholder="e.g. 20x25x1"></div></div>
+    <label>Replace every (days)</label><input name="days" type="number" min="1" required value="${m.days}">
+    <button type="button" class="btn" data-a="fsave" style="margin-top:16px">Save</button>
+    ${sheet.v ? '<button type="button" class="btn del" data-a="delm">Delete</button>' : ''}<button type="button" class="btn s" data-a="close" style="margin-top:6px">Cancel</button></form>`;
+}
+
+/* ============ 8. RENDER + EVENTS ============ */
+// In-place screen updates: the new screen is compared with what's showing and only what changed is touched.
+// Typing, scrolling, focus and animations carry on uninterrupted, instead of the whole screen being rebuilt on every tap.
+const mkey = n => n.nodeType === 1 ? (n.id || n.getAttribute('data-key') || n.getAttribute('data-id') || n.getAttribute('data-pid') || (n.getAttribute('name') ? n.tagName + ':' + n.getAttribute('name') : null)) : null;
+function morph(el, html) { const t = document.createElement('template'); t.innerHTML = html; morphKids(el, t.content); }
+function morphKids(a, b) {
+  const keyed = new Map();
+  for (let c = a.firstChild; c; c = c.nextSibling) { const k = mkey(c); if (k) keyed.set(k, c); }
+  let cur = a.firstChild, nb = b.firstChild;
+  while (nb) {
+    const next = nb.nextSibling, k = mkey(nb);
+    let m = null;
+    if (k) { const c = keyed.get(k); if (c && c.nodeName === nb.nodeName) { m = c; keyed.delete(k); } }
+    else if (cur && !mkey(cur)) {
+      if (cur.nodeName === nb.nodeName) m = cur;
+      // One element went away (say, a sheet closed): drop it and line up with the next one instead of rebuilding.
+      else if (nb.nodeType === 1 && cur.nextSibling && !mkey(cur.nextSibling) && cur.nextSibling.nodeName === nb.nodeName) { const gone = cur; cur = cur.nextSibling; a.removeChild(gone); m = cur; }
+    }
+    if (m) { if (m === cur) cur = cur.nextSibling; else a.insertBefore(m, cur); morphNode(m, nb); }
+    else a.insertBefore(nb, cur);
+    nb = next;
+  }
+  while (cur) { const n = cur.nextSibling; a.removeChild(cur); cur = n; }
+}
+function morphNode(a, b) {
+  if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
+  const ba = b.attributes, aa = a.attributes;
+  for (let i = 0; i < ba.length; i++) { const { name, value } = ba[i]; if (a.getAttribute(name) !== value) a.setAttribute(name, value); }
+  for (let i = aa.length - 1; i >= 0; i--) { const n = aa[i].name; if (!b.hasAttribute(n)) a.removeAttribute(n); }
+  if (a.tagName === 'INPUT') { const v = b.getAttribute('value') || ''; if ((a.id === 'q' || a.id === 'qa') && a.value !== v) a.value = v; return; }
+  if (a.tagName === 'TEXTAREA') return; // never overwrite what someone is typing
+  morphKids(a, b);
+}
+const quickOrder = () => S.products.slice().sort((a, b) => (b.uses || 0) - (a.uses || 0) || a.name.localeCompare(b.name)).map(p => p.id);
+let renderedK = null, rq = 0, shownTab = null, appHtml = '', layerHtml = '';
+// Typing re-renders at most once per frame.
+const renderSoon = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; render(); }); };
+let tq = 0;
+function typeSoon(sel, fn) {
+  if (tq) return;
+  tq = requestAnimationFrame(() => { tq = 0; const el = $(sel); if (!el) return renderSoon(); const h = fn(); morph(el, h); appHtml = ''; });
+}
+function render() {
+  if (rq) { cancelAnimationFrame(rq); rq = 0; }
+  const k0 = renderedK, oldOv = $('#layer .ov');
+  if (sheet && !k0) sheetOpenAt = Date.now();
+  renderCore();
+  renderedK = sheet ? sheet.k : null;
+  const ov = $('#layer .ov'), sh = ov && ov.querySelector('.sheet');
+  // A different sheet starts at the top; the same sheet keeps its scroll position.
+  if (sh && k0 && k0 !== renderedK) sh.scrollTop = 0;
+  // Sheets slide back down when closed, like iOS.
+  if (!sheet && oldOv && k0) { oldOv.classList.add('leave'); oldOv.removeAttribute('data-a'); document.body.appendChild(oldOv); setTimeout(() => oldOv.remove(), 380); }
+  if (sh && !sh._drag) { sh._drag = 1; sh.addEventListener('touchmove', sheetMove, { passive: false }); }
+  checkScroll();
+}
+function renderCore() {
+  const root = document.documentElement, th = S.dark ? 'dark' : 'light';
+  if (root.getAttribute('data-theme') !== th) root.setAttribute('data-theme', th);
+  const html = tab === 'catalog' ? catalogView() : tab === 'recipes' ? recipesView() : tab === 'list' ? listView() : maintView();
+  // A different tab is a whole new screen, so it's quicker to draw it fresh than to compare.
+  if (tab !== shownTab) { $('#app').innerHTML = html; shownTab = tab; } else if (html !== appHtml) morph($('#app'), html);
+  appHtml = html;
+  const sheeted = !!sheet && !wid;
+  if (sheeted && !root.classList.contains('sheeted')) root.style.setProperty('--oy', (scrollY + 60) + 'px');
+  root.classList.toggle('sheeted', sheeted);
+  const openN = S.list.filter(i => !i.done).length, entering = Date.now() - sheetOpenAt < 700;
+  const lh = `<div class="nb"><span>${esc(curTitle)}</span></div>` + (sheet ? `<div class="ov${entering ? ' enter' : ''}" data-a="ovl"><div class="sheet">${sheetHtml()}</div></div>` : '') +
+    `<nav><div class="tb">${[['list', 'Restock'], ['catalog', 'Catalog'], ['recipes', 'Recipes'], ['maint', 'Maintenance']].map(([t, l]) =>
+      `<button class="${tab === t ? 'on' : ''}" data-a="tab" data-v="${t}">${ic[t]}${l}${t === 'list' && openN ? `<i>${openN}</i>` : ''}</button>`).join('')}</div>${tab === 'catalog' ? `<button class="fabc" data-a="new" aria-label="Add product">${ic.plus}</button>` : ''}</nav>` + (wid ? widgetHtml() : '');
+  if (lh !== layerHtml || !$('#layer').firstChild) { morph($('#layer'), lh); layerHtml = lh; }
+}
+// The compact title bar appears once the big title scrolls away. Checked at most once per frame.
+let scrolledState = null, sraf = 0;
+function checkScroll() { sraf = 0; const s = scrollY > 44; if (s !== scrolledState) { scrolledState = s; document.documentElement.classList.toggle('scrolled', s); } }
+addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(checkScroll); }, { passive: true });
+const A = {
+  tab: v => { if (tab !== v) { tab = v; render(); scrollTo(0, 0); } }, cat: v => { cat = v; render(); },
+  cart: () => { sheet = { k: 'cart' }; render(); },
+  quickp: () => {
+    const name = q.trim().replace(/\s+/g, ' '); if (!name) return;
+    const p = { id: uid(), name: name.charAt(0).toUpperCase() + name.slice(1), brand: '', size: '', cat: cat !== 'All' ? cat : 'Pantry', retailer: 'any', exacts: {}, exact: '' };
+    S.products.unshift(p); q = ''; addItem('p', p.id);
+    toast('Added ' + p.name + ' to your catalog and list', () => { S.products = S.products.filter(x => x.id !== p.id); S.list = S.list.filter(i => !(i.type === 'p' && i.ref === p.id)); commit(); });
+  },
+  tournext: () => { if ((sheet.n || 0) >= TOUR.length - 1) A.tourdone(); else { tourDir = 'fwd'; sheet = { k: 'tour', n: (sheet.n || 0) + 1 }; render(); } },
+  tourback: () => { if ((sheet.n || 0) > 0) { tourDir = 'back'; sheet = { k: 'tour', n: sheet.n - 1 }; render(); } },
+  tourdone: () => { sheet = null; render(); }, // the intro never opens by itself; it lives under Settings › How to use Restock
+  tourshow: () => { tourDir = ''; sheet = { k: 'tour', n: 0 }; render(); },
+  fsave: (v, e) => { const f = e.target.closest('form'); if (f) submitForm(f); },
+  wopen: () => { sheet = null; wid = { screen: 'home', open: false }; render(); },
+  wclose: () => { wid = null; render(); },
+  wscreen: v => { wid.screen = v; wid.open = false; render(); },
+  wpop: () => { wid.open = true; wid.order = quickOrder(); render(); },
+  wpopclose: () => { if (wid.screen === 'quick') { wid = null; history.replaceState(null, '', location.pathname); } else wid.open = false; render(); },
+  wpopbg: (v, e) => { if (e.target.classList.contains('pit-ov')) A.wpopclose(); },
+  qadd: v => addItem('p', v),
+  qminus: v => { const e = inList('p', v); if (!e) return; if (e.qty > 1) { e.qty--; commit(); } else removeItem(e.id); },
+  newr: () => { sheet = { k: 'rf' }; render(); },
+  rimp: () => { sheet = { k: 'rimp' }; render(); },
+  rview: v => { sheet = { k: 'rview', id: v }; render(); },
+  redit: v => { sheet = { k: 'rf', v: S.recipes.find(r => r.id === v) }; render(); },
+  radd: v => { const [rid, mode] = v.split('|'); addRecipe(rid, mode); },
+  radd1: v => { const [rid, gid] = v.split('|'), r = S.recipes.find(x => x.id === rid), g = r && r.ing.find(x => x.id === gid); if (!g) return; pushIng(r, g); commit(); toast('Added to this week’s restock'); },
+  rflip: v => { const [rid, gid] = v.split('|'), r = S.recipes.find(x => x.id === rid), g = r && r.ing.find(x => x.id === gid); if (g) { g.major = !g.major; commit(); } },
+  delr: () => { const snap = sheet.v; S.recipes = S.recipes.filter(r => r.id !== snap.id); sheet = null; commit(); toast('Recipe deleted', () => { S.recipes.unshift(snap); commit(); }); },
+  rparse: async () => {
+    const txt = ($('#rtxt').value || '').trim(); if (!txt) return;
+    const st = $('#rst'), b = $('#rpb'); b.disabled = true; st.textContent = 'Working…'; let draft = null;
+    if (Sync.sample) { try { draft = await aiRecipe(txt); } catch (e) { st.textContent = e && e.code === 'not_granted' ? 'Claude access was declined, so Restock sorted it by itself.' : 'Claude couldn’t read that, so Restock sorted it by itself.'; } }
+    if (!draft) draft = localParse(txt);
+    // A link in what was pasted (say, a TikTok share) becomes the recipe's video link.
+    const url = (txt.match(/https?:\/\/[^\s"'<>]+/i) || [])[0]; if (url && !draft.link) draft.link = cleanLink(url);
+    sheet = { k: 'rf', v: draft, draft: true }; render();
+  },
+  rcpt: () => { sheet = { k: 'rcpt' }; render(); },
+  cart1: v => { const i = S.list.find(x => x.id === v); if (i) { i.carted = true; commit(); } },
+  uncart: v => { const i = S.list.find(x => x.id === v); if (i) { i.carted = false; commit(); } },
+  pmadd: v => { sheet = null; addUndo('p', v); },
+  pmless: v => { sheet = null; lessOne(v); },
+  pmdel: v => { sheet = null; deleteProduct(v); },
+  qaadd: v => { qa = ''; addUndo('p', v); },
+  qanew: () => {
+    const name = qa.trim().replace(/\s+/g, ' '); if (!name) return;
+    const p = { id: uid(), name: name.charAt(0).toUpperCase() + name.slice(1), brand: '', flavor: '', size: '', cat: 'Other', retailer: 'any', exacts: {}, exact: '' };
+    S.products.unshift(p); qa = ''; addItem('p', p.id);
+    toast('Added ' + p.name + ' to your catalog and list', () => { S.products = S.products.filter(x => x.id !== p.id); S.list = S.list.filter(i => !(i.type === 'p' && i.ref === p.id)); commit(); });
+  },
+  snz: v => { const p = S.products.find(x => x.id === v); if (!p) return; p.snooze = iso(Date.now() + Math.max(2, Math.round(cadence(p) / 3)) * day); commit(); toast('Hidden for a few days'); },
+  rcagain: () => { sheet = { k: 'rcpt' }; render(); },
+  rcparse: async () => {
+    const txt = ($('#rctxt').value || '').trim(); if (!txt) return;
+    const st = $('#rcst'), b = $('#rcb'); b.disabled = true; st.textContent = 'Cleaning it up…'; let items = null;
+    try { items = await cleanReceipt(txt); } catch (e) { items = null; }
+    if (!items || !items.length) items = localReceipt(txt);
+    sheet = { k: 'rcpt', items: markReceipt(items) }; render();
+  },
+  rctog: v => { const g = sheet && sheet.items && sheet.items[+v]; if (g) { g.on = !g.on; render(); } },
+  rcadd: () => {
+    const pick = sheet.items.filter(g => g.on), ids = [];
+    pick.forEach(g => { const id = uid(); ids.push(id); S.products.push({ id, name: g.name, brand: g.brand, flavor: g.flavor || '', size: g.size, cat: g.cat, price: g.price || 0, retailer: 'any', exact: '', exacts: {} }); });
+    // Products you already have still get the newest price from the receipt.
+    let upd = 0; sheet.items.forEach(g => { if (!g.dup || !g.price) return; const p = S.products.find(x => x.id === g.match); if (p) { p.price = g.price; upd++; } });
+    sheet = null; tab = 'catalog'; commit();
+    const up = upd ? 'updated ' + upd + (upd === 1 ? ' price' : ' prices') : '';
+    if (pick.length) toast('Added ' + pick.length + (pick.length === 1 ? ' product' : ' products') + ' to your catalog' + (up ? ' · ' + up : ''), () => { S.products = S.products.filter(p => !ids.includes(p.id)); commit(); });
+    else toast(up ? up.charAt(0).toUpperCase() + up.slice(1) : 'Nothing new to add');
+  },
+  backup: () => { sheet = { k: 'backup' }; render(); },
+  copybackup: () => { const el = $('#bk'); try { navigator.clipboard.writeText(el.value).then(() => toast('Backup copied'), () => { el.select(); toast('Select the text and copy it'); }); } catch (e) { el.select(); } },
+  restore: () => { try { const d = JSON.parse($('#bk').value); const c = cleanState(JSON.parse(JSON.stringify({ products: d.products, maint: d.maint, list: d.list, recipes: d.recipes || [], orders: d.orders || [], hasKeurig: !!d.hasKeurig, retailer: d.retailer }))); if (!c) throw 0; ['products', 'maint', 'list', 'recipes', 'orders', 'hasKeurig', 'retailer'].forEach(k => { S[k] = c[k]; }); sheet = null; commit(); toast('Backup restored'); } catch (e) { toast('That doesn’t look like a Restock backup'); } },
+  family: () => { sheet = { k: 'family' }; render(); },
+  famstart: () => famStart(),
+  famback: () => { sheet = { k: 'family', me: sheet && sheet.me }; render(); },
+  famallow: async v => { const r = Sync.reqs.find(x => x.id === v); try { await Sync.db.doc('fam/' + S.fam.h + '/req/' + v).update({ status: 'ok' }); toast((r && r.name || 'They') + ' can now use your family list'); } catch (e) { toast('Couldn’t allow them. Try again.'); } },
+  famdeny: async v => { try { await Sync.db.doc('fam/' + S.fam.h + '/req/' + v).update({ status: 'no' }); toast('Request denied'); } catch (e) { toast('Couldn’t deny it. Try again.'); } },
+  famremove: async v => { const r = Sync.reqs.find(x => x.id === v); try { await Sync.db.doc('fam/' + S.fam.h + '/req/' + v).update({ status: 'removed' }); toast((r && r.name || 'They') + ' was removed'); } catch (e) { toast('Couldn’t remove them. Try again.'); } },
+  famcancel: async () => { const f = S.fam; Sync.stopAll(); S.fam = null; save(); sheet = { k: 'family' }; render(); try { await Sync.db.doc('fam/' + f.h + '/req/' + Sync.me).delete(); } catch (e) {} },
+  famleave: async () => { const f = S.fam; Sync.stopAll(); S.fam = null; save(); sheet = null; render(); toast('You left the family list. Your list stays on this phone.'); try { await Sync.db.doc('fam/' + f.h + '/req/' + Sync.me).delete(); } catch (e) {} },
+  famoff: async () => { const f = S.fam; Sync.stopAll(); S.fam = null; save(); sheet = null; render(); toast('Family sharing is off. Your list stays on this phone.'); try { await Sync.db.doc('fam/' + f.h).set({ closed: true }); } catch (e) {} },
+  copylink: () => { try { navigator.clipboard.writeText(location.href).then(() => toast('Link copied'), () => toast('Couldn’t copy. Use the Share option instead.')); } catch (e) { toast('Couldn’t copy. Use the Share option instead.'); } },
+  later: () => { S.awaiting = false; sheet = null; commit(); },
+  placed: () => {
+    // Order placed: save it, clear the weekly list, keep ordered maintenance items off the list until marked replaced.
+    S.list.filter(i => i.type === 'p').forEach(i => { const p = S.products.find(x => x.id === i.ref); if (p) markBought(p); });
+    const snap = { list: S.list.map(i => ({ ...i })), dis: S.maint.filter(m => m.dismissed).map(m => m.id), slot: S.slot };
+    const c = (S.cart || {})[S.retailer];
+    (S.orders = S.orders || []).unshift({ at: Date.now(), retailer: S.retailer, count: c ? c.lines.length : 0, slot: S.slot || null });
+    S.list.filter(i => i.type === 'm').forEach(i => { const m = S.maint.find(x => x.id === i.ref); if (m) m.dismissed = true; });
+    S.list = []; S.slot = null; S.awaiting = false; sheet = null; commit();
+    toast('Order saved. Your list is clear.', () => { S.list = snap.list; S.slot = snap.slot; S.maint.forEach(m => { m.dismissed = snap.dis.includes(m.id); }); S.orders.shift(); commit(); });
+  },
+  smode: v => { S.slot = { ...(S.slot || {}), mode: v }; commit(); },
+  sday: v => { S.slot = { ...(S.slot || {}), day: v }; commit(); },
+  swin: v => { S.slot = { ...(S.slot || {}), win: v }; commit(); },
+  add: v => addUndo('p', v), madd: v => addUndo('m', v),
+  plus: v => changeQty(v, 1), minus: v => changeQty(v, -1),
+  done: v => { const i = S.list.find(x => x.id === v); if (!i) return; i.done = !i.done; const p = i.type === 'p' && S.products.find(x => x.id === i.ref); if (p) { if (i.done) markBought(p); else unmarkBought(p); } commit(); },
+  clear: () => { const gone = S.list.filter(i => i.done); S.list = S.list.filter(i => !i.done); commit(); toast('Cleared ' + gone.length + ' bought', () => { gone.forEach(i => S.list.push(i)); commit(); }); },
+  settings: () => { sheet = { k: 'settings' }; render(); }, close: () => { sheet = null; render(); },
+  ret: v => { if (S.retailer !== v) { S.retailer = v; S.list.forEach(i => { i.carted = false; }); } commit(); },
+  theme: () => { const r = document.documentElement; r.classList.add('instant'); S.dark = !S.dark; commit(); requestAnimationFrame(() => requestAnimationFrame(() => r.classList.remove('instant'))); },
+  new: () => { sheet = { k: 'p' }; render(); }, edit: v => { sheet = { k: 'p', v: S.products.find(p => p.id === v) }; render(); },
+  newm: () => { sheet = { k: 'm' }; render(); }, editm: v => { sheet = { k: 'm', v: S.maint.find(m => m.id === v) }; render(); },
+  delp: () => { const id = sheet.v.id, p = sheet.v, ls = S.list.filter(i => i.type === 'p' && i.ref === id); S.products = S.products.filter(x => x.id !== id); S.list = S.list.filter(i => !(i.type === 'p' && i.ref === id)); sheet = null; commit(); toast('Deleted ' + p.name, () => { S.products.unshift(p); ls.forEach(i => S.list.push(i)); commit(); }); },
+  delm: () => { const id = sheet.v.id, m = sheet.v, ls = S.list.filter(i => i.type === 'm' && i.ref === id); S.maint = S.maint.filter(x => x.id !== id); S.list = S.list.filter(i => !(i.type === 'm' && i.ref === id)); sheet = null; commit(); toast('Deleted ' + m.name, () => { S.maint.push(m); ls.forEach(i => S.list.push(i)); commit(); }); },
+  replaced: v => { const m = S.maint.find(x => x.id === v); m.last = iso(Date.now()); m.dismissed = false; S.list = S.list.filter(i => !(i.type === 'm' && i.ref === v)); commit(); toast(m.name + ' marked replaced'); },
+  ovl: (v, e) => { if (e.target.classList.contains('ov')) { if (sheet && sheet.k === 'tour') { A.tourdone(); return; } sheet = null; render(); } }
+};
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t || e.target.closest('a')) return;
+  if (t.dataset.a === 'ovl') return A.ovl(null, e);
+  A[t.dataset.a]?.(t.dataset.v, e);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { q = e.target.value; typeSoon('#catres', catResults); }
+  if (e.target.id === 'qa') { qa = e.target.value; typeSoon('#qares', qaResults); }
+  if (e.target.id === 'qq') { qq = e.target.value; const t = qq.toLowerCase(); document.querySelectorAll('.qrow').forEach(r => { r.hidden = !r.dataset.s.includes(t); }); }
+});
+// Receipt photos: Claude reads them and builds the same checklist as pasted text.
+// Works from the camera button at the top of every screen and from the Import a receipt sheet.
+document.addEventListener('change', async e => {
+  const t = e.target; if (!t.classList || !t.classList.contains('rcimg') || !t.files || !t.files.length) return;
+  const files = [...t.files].slice(0, 6); t.value = '';
+  if (!Sync.sample) { sheet = { k: 'rcpt', msg: 'In the App Store version your iPhone reads receipt photos on the phone itself. In this preview, open Restock inside Claude to try photos, or paste the receipt text.' }; render(); return; }
+  sheet = { k: 'rcpt', busy: true }; render();
+  let items = null, msg = '';
+  try { items = await cleanReceipt('', await Promise.all(files.map(shrink))); }
+  catch (x) { msg = x && x.code === 'rate_limited' ? x.message : x && x.code === 'not_granted' ? 'Claude access was declined. Paste the text instead.' : 'Couldn’t read that photo. Try a clearer, flatter shot, or paste the text.'; }
+  if (!msg && (!items || !items.length)) msg = 'No products found in that photo. Try a clearer shot, or paste the text.';
+  if (!sheet || sheet.k !== 'rcpt') return; // closed while it was reading
+  sheet = msg ? { k: 'rcpt', msg } : { k: 'rcpt', items: markReceipt(items) }; render();
+});
+// Save works on tap as well as on a native form submit, since some embedded views block form submission.
+document.addEventListener('submit', e => { e.preventDefault(); submitForm(e.target); });
+window.addEventListener('error', e => { try { toast('Something went wrong: ' + (e.message || 'error')); } catch (x) {} });
+async function myName() { try { const ps = await Sync.user.profiles([Sync.me]); return (ps[Sync.me] && ps[Sync.me].name) || ''; } catch (e) { return ''; } }
+// One box: the family password. If a family uses it, ask to join. If not, offer to start one with it.
+async function famSubmit(f) {
+  const me = String(f.me || '').trim(), say = m => { sheet = { k: 'family', msg: m, me }; render(); };
+  const pw = String(f.pw || '');
+  if (!me) return say('Type your name so your family knows who’s joining.');
+  if (!Sync.db || !Sync.me) return say('Family sync needs Restock opened from its Claude link while you’re signed in.');
+  if (pw.trim().length < 6) return say('The family password needs at least 6 characters.');
+  const h = await famHash(pw), root = Sync.db.doc('fam/' + h);
+  let d = null; try { const sn = await root.get(); d = sn.exists ? sn.data() : null; } catch (e) { return say('Couldn’t reach family sync. Check your connection and try again.'); }
+  if (!d || d.closed) { sheet = { k: 'family', mode: 'new', h, me }; render(); return; }
+  if (d.owner === Sync.me) { S.fam = { h, role: 'owner', status: 'ok', name: me }; save(); root.update({ ownerName: me }).catch(() => {}); Sync.watch(); sheet = { k: 'family' }; render(); return; }
+  const rq = root.collection('req').doc(Sync.me);
+  let prev = null; try { const sn = await rq.get(); prev = sn.exists ? sn.data() : null; } catch (e) {}
+  const status = prev && prev.status === 'ok' ? 'ok' : 'waiting'; // already approved on another device
+  try { await rq.set({ name: me, at: Date.now(), status }); } catch (e) { return say('Couldn’t send your request. Check your connection and try again.'); }
+  S.fam = { h, role: 'member', status: 'waiting', owner: d.ownerName || '', name: me }; save(); Sync.watch();
+  sheet = { k: 'family' }; render();
+}
+async function famStart() {
+  const h = sheet && sheet.h; if (!h) return;
+  const root = Sync.db.doc('fam/' + h), name = sheet.me || '';
+  try { const sn = await root.get(); const d = sn.exists ? sn.data() : null; if (d && !d.closed && d.owner !== Sync.me) { sheet = { k: 'family', msg: 'Someone just started a family with that password. Pick a different one.' }; render(); return; }
+    await root.set({ owner: Sync.me, ownerName: name, at: Date.now() }); } catch (e) { sheet = { k: 'family', msg: 'Couldn’t start it. Check your connection and try again.' }; render(); return; }
+  S.fam = { h, role: 'owner', status: 'ok', name }; save(); Sync.watch();
+  sheet = { k: 'family' }; render(); toast('Family list started. Share the password with your family.');
+}
+function submitForm(form) {
+  if (form.reportValidity && !form.reportValidity()) return;
+  const e = { target: form }, f = Object.fromEntries(new FormData(form)), id = form.dataset.id;
+  if (e.target.id === 'fr') { saveRecipe(f, id); return; }
+  if (e.target.id === 'ffam') { famSubmit(f); return; }
+  if (e.target.id === 'f') {
+    const p = { name: f.name.trim(), brand: f.brand.trim(), flavor: (f.flavor || '').trim(), size: f.size.trim(), cat: f.cat, price: Math.max(0, parseFloat(String(f.price || '').replace(/(\d),(\d{1,2})\b/, '$1.$2').replace(/[^\d.]/g, '')) || 0) };
+    const old = id ? S.products.find(x => x.id === id) : null;
+    if (old) Object.assign(old, p); else S.products.unshift({ id: uid(), retailer: 'any', exacts: {}, exact: '', ...p });
+  } else {
+    const m = { name: f.name.trim(), brand: f.brand.trim(), size: f.size.trim(), days: Math.max(1, +f.days || 30) };
+    if (id) Object.assign(S.maint.find(x => x.id === id), m); else S.maint.push({ id: uid(), ...m, last: iso(Date.now()), cat: 'Other', needs: '', dismissed: false });
+  }
+  sheet = null; commit();
+}
+
+/* Swipe: right = add one, left = remove. Buttons remain as an alternative. */
+let sw = null, lastSwipe = 0, lastSwipeEl = null;
+// A drag must not also count as a tap on the thing that was dragged (e.g. opening the edit sheet). Taps anywhere else still work instantly.
+document.addEventListener('click', e => { if (Date.now() - lastSwipe < 400 && lastSwipeEl && lastSwipeEl.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
+function swStart(x, y, t) {
+  const fg = t.closest && t.closest('.swipe'); if (!fg || t.closest('a')) return;
+  sw = { fg, bg: fg.parentElement.querySelector('.bg'), x, y, dx: 0, on: false, left: null, id: fg.parentElement.dataset.id, pid: fg.parentElement.dataset.pid };
+}
+// Rows only move sideways (touch-action: pan-y), so page scrolling never has to wait on this.
+function swMove(x, y) {
+  if (!sw) return; const dx = x - sw.x, dy = y - sw.y;
+  if (!sw.on) {
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } // it's a scroll
+    if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.5) { sw.on = true; sw.fg.classList.add('drag'); } else return;
+  }
+  sw.dx = dx; sw.fg.style.transform = `translate3d(${dx}px,0,0)`;
+  const left = dx < 0; if (left !== sw.left) { sw.left = left; sw.bg.className = 'bg' + (left ? ' r' : ''); }
+}
+// Touch events for phones (reliable inside app webviews), mouse events for desktop testing.
+document.addEventListener('touchstart', e => swStart(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+document.addEventListener('touchmove', e => swMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+document.addEventListener('mousedown', e => swStart(e.clientX, e.clientY, e.target));
+document.addEventListener('mousemove', e => { if (sw) swMove(e.clientX, e.clientY); });
+const endSwipe = () => {
+  if (!sw) return; const { fg, dx, id, pid, on } = sw; sw = null; if (!on) return; lastSwipe = Date.now(); lastSwipeEl = fg;
+  fg.classList.remove('drag');
+  // A swipe only counts past about 40% of the row (at least 120px), so a light brush does nothing.
+  const need = Math.max(120, fg.offsetWidth * 0.4);
+  if (pid) {
+    // Catalog: right adds one to this week's list, left takes one off. Deleting a product is press-and-hold only.
+    fg.style.transform = '';
+    if (dx > need) addUndo('p', pid);
+    else if (dx < -need) lessOne(pid);
+  }
+  else if (dx > need) { fg.style.transform = ''; changeQty(id, 1); }
+  else if (dx < -need) { fg.style.transform = 'translate3d(-110%,0,0)'; setTimeout(() => removeItem(id), 160); }
+  else fg.style.transform = '';
+};
+['touchend', 'mouseup'].forEach(t => document.addEventListener(t, endSwipe));
+document.addEventListener('touchcancel', () => { if (!sw) return; const { fg } = sw; sw = null; fg.classList.remove('drag'); fg.style.transform = ''; });
+
+/* Press and hold a catalog product (about half a second) for its menu: add, take off, edit, delete. */
+let hold = null;
+function holdStart(x, y, t) {
+  holdEnd();
+  const row = t.closest && t.closest('#app .row.cat'); if (!row || t.closest('button')) return;
+  const fg = row.querySelector('.fg'), pid = row.dataset.pid;
+  fg.classList.add('hold');
+  hold = { x, y, fg, timer: setTimeout(() => {
+    hold = null; sw = null; fg.classList.remove('hold');
+    lastSwipe = Date.now(); lastSwipeEl = document.documentElement; // the finger lifting isn't also a tap
+    sheet = { k: 'pmenu', id: pid }; render();
+  }, 480) };
+}
+function holdMove(x, y) { if (hold && (Math.abs(x - hold.x) > 10 || Math.abs(y - hold.y) > 10)) holdEnd(); }
+function holdEnd() { if (!hold) return; clearTimeout(hold.timer); hold.fg.classList.remove('hold'); hold = null; }
+document.addEventListener('touchstart', e => holdStart(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+document.addEventListener('touchmove', e => holdMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+['touchend', 'touchcancel', 'mouseup'].forEach(t => document.addEventListener(t, holdEnd));
+document.addEventListener('mousedown', e => holdStart(e.clientX, e.clientY, e.target));
+document.addEventListener('mousemove', e => { if (hold) holdMove(e.clientX, e.clientY); });
+document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#app .row.cat')) e.preventDefault(); });
+
+/* Swipe a sheet down to close it, like iOS. Starts when the sheet is scrolled to the top. */
+// The blocking listener sits on the sheet itself (added in render), so scrolling the rest of the app stays fast.
+let sd = null;
+function closeSheetNow() { if (sheet && sheet.k === 'tour') A.tourdone(); else { sheet = null; render(); } }
+document.addEventListener('touchstart', e => {
+  const sh = e.target.closest && e.target.closest('.ov:not(.leave) .sheet');
+  if (!sh || e.target.closest('input,textarea,select')) return;
+  const y = e.touches[0].clientY;
+  sd = { sh, x: e.touches[0].clientX, y, py: y, pt: Date.now(), v: 0, dy: 0, on: false, top: sh.scrollTop };
+}, { passive: true });
+function sheetMove(e) {
+  if (!sd) return;
+  const y = e.touches[0].clientY, dy = y - sd.y, dx = e.touches[0].clientX - sd.x;
+  if (!sd.on) {
+    if (Math.abs(dy) < 10 && Math.abs(dx) < 10) return;
+    if (sd.top > 0 || sd.sh.scrollTop > 0 || dy <= 0 || Math.abs(dx) > dy) { sd = null; return; }
+    sd.on = true; sd.y = y; sd.sh.style.transition = 'none'; sd.h = sd.sh.offsetHeight;
+  }
+  if (e.cancelable) e.preventDefault();
+  const now = Date.now(); sd.v = (y - sd.py) / Math.max(1, now - sd.pt); sd.py = y; sd.pt = now;
+  sd.dy = Math.max(0, y - sd.y);
+  sd.sh.style.transform = `translate3d(0,${sd.dy}px,0)`;
+  sd.sh.parentElement.style.background = `rgba(0,0,0,${(0.3 * Math.max(0, 1 - sd.dy / sd.h)).toFixed(3)})`;
+}
+const endSheetDrag = () => {
+  if (!sd) return; const { sh, dy, v, on } = sd; sd = null; if (!on) return;
+  lastSwipe = Date.now(); lastSwipeEl = sh.parentElement;
+  const ov = sh.parentElement;
+  if (dy > Math.min(160, sh.offsetHeight * 0.3) || (v > 0.5 && dy > 40)) {
+    // Far enough or a quick flick: finish sliding down, then close.
+    sh.style.transition = 'transform .3s cubic-bezier(.32,.72,0,1)'; sh.style.transform = 'translate3d(0,100%,0)';
+    ov.style.transition = 'background .3s'; ov.style.background = 'rgba(0,0,0,0)'; ov.style.pointerEvents = 'none';
+    setTimeout(() => { ov.remove(); closeSheetNow(); }, 260);
+  } else {
+    sh.style.transition = 'transform .45s cubic-bezier(.32,.72,0,1)'; sh.style.transform = '';
+    ov.style.transition = 'background .3s'; ov.style.background = '';
+  }
+};
+['touchend', 'touchcancel'].forEach(t => document.addEventListener(t, endSheetDrag));
+
+/* Intro pages: swipe left for the next page, right to go back, like iPhone setup screens. */
+let ts = null;
+document.addEventListener('touchstart', e => {
+  if (!sheet || sheet.k !== 'tour' || !e.target.closest('.sheet')) return;
+  ts = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  if (!ts) return; const t = e.changedTouches[0], dx = t.clientX - ts.x, dy = t.clientY - ts.y; ts = null;
+  if (!sheet || sheet.k !== 'tour' || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+  lastSwipe = Date.now(); lastSwipeEl = $('#layer .ov');
+  if (dx < 0) A.tournext(); else A.tourback();
+});
+
+/* Swipe left or right to move between tabs, like paging on iPhone.
+   A swipe that starts on a list item or catalog product changes that item instead,
+   so swiping between pages never adds or removes anything by accident. */
+const TABS = ['list', 'catalog', 'recipes', 'maint'];
+let ps = null;
+document.addEventListener('touchstart', e => {
+  ps = null;
+  if (sheet || wid || e.touches.length > 1) return;
+  const t = e.target;
+  if (!t.closest || !t.closest('#app, #layer nav') || t.closest('.swipe, .row, .chips, input, textarea, select, a, .wp')) return;
+  ps = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now(), on: false, dx: 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!ps) return;
+  const dx = e.touches[0].clientX - ps.x, dy = e.touches[0].clientY - ps.y;
+  if (!ps.on) {
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { ps = null; return; } // it's a scroll
+    if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.5) { ps.on = true; holdEnd(); $('#app').style.transition = 'none'; } else return;
+  }
+  const i = TABS.indexOf(tab), edge = (dx > 0 && i === 0) || (dx < 0 && i === TABS.length - 1);
+  ps.dx = dx; $('#app').style.transform = `translate3d(${edge ? dx * 0.2 : dx}px,0,0)`; // rubber-band at the first and last tab
+}, { passive: true });
+const endPageSwipe = () => {
+  if (!ps) return; const { dx, on, t } = ps; ps = null; if (!on) return;
+  lastSwipe = Date.now(); lastSwipeEl = document.documentElement; // lifting the finger isn't also a tap
+  const app = $('#app'), dir = dx < 0 ? 1 : -1, ni = TABS.indexOf(tab) + dir, w = innerWidth;
+  const fast = Math.abs(dx) / Math.max(1, Date.now() - t) > 0.45 && Math.abs(dx) > 40;
+  if (ni < 0 || ni >= TABS.length || (Math.abs(dx) < Math.min(110, w * 0.28) && !fast)) {
+    app.style.transition = 'transform .35s cubic-bezier(.32,.72,0,1)'; app.style.transform = '';
+    setTimeout(() => { if (!ps) app.style.transition = ''; }, 360); return;
+  }
+  // Slide the current page away, then bring the next one in from the side.
+  app.style.transition = 'transform .16s ease-in, opacity .16s'; app.style.transform = `translate3d(${-dir * w * 0.45}px,0,0)`; app.style.opacity = '0';
+  setTimeout(() => {
+    app.style.transition = 'none'; app.style.transform = `translate3d(${dir * w * 0.3}px,0,0)`;
+    A.tab(TABS[ni]); void app.offsetWidth;
+    app.style.transition = 'transform .34s cubic-bezier(.32,.72,0,1), opacity .22s'; app.style.transform = ''; app.style.opacity = '';
+    setTimeout(() => { app.style.transition = ''; }, 360);
+  }, 150);
+};
+document.addEventListener('touchend', endPageSwipe);
+document.addEventListener('touchcancel', () => { if (!ps) return; const on = ps.on; ps = null; if (on) { const app = $('#app'); app.style.transition = 'transform .35s cubic-bezier(.32,.72,0,1)'; app.style.transform = ''; setTimeout(() => { app.style.transition = ''; }, 360); } });
+
+/* Find links: opening an item on the store's site counts it as added to your cart there. Tap "In cart" to undo. */
+document.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('a[data-cart]'); if (!a) return;
+  const i = S.list.find(x => x.id === a.dataset.cart); if (i && !i.carted) { i.carted = true; setTimeout(commit, 0); }
+});
+/* After opening the retailer checkout, ask on return whether the order went through. */
+document.addEventListener('click', e => {
+  if (sheet && sheet.k === 'cart' && e.target.closest('a.btn')) { S.awaiting = true; save(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && S.awaiting) { sheet = { k: 'placed' }; render(); }
+});
+if (S.awaiting) sheet = { k: 'placed' };
+Sync.init();
+(async () => { try { if (typeof claude !== 'undefined') Sync.sample = await claude.use('sample'); if (Sync.sample) { Sync.imgOK = !!((await Sync.sample.limits()) || {}).images; if (sheet && sheet.k === 'rcpt' && !sheet.items) render(); } } catch (e) {} })();
+
+// Phone-only app: offline support, and ask the phone to protect this app's saved list from being cleared.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+// Pull in a newer saved copy (another window changed it, or this one was asleep in the background) instead of overwriting it later.
+function pullSaved(raw) { if (!raw || raw === Store.last) return; try { const o = cleanState(JSON.parse(raw)); if (!o) return; Store.last = raw; try { clearTimeout(toastEl); const t = document.getElementById('toast'); if (t) t.remove(); } catch (e) {} S = o; migrate(); syncMaintenance(); syncCart(); if (!(sheet && ['p', 'm', 'rf', 'rimp', 'rcpt', 'backup'].includes(sheet.k))) render(); } catch (x) {} }
+window.addEventListener('storage', e => { if (e.key === Store.KEY) pullSaved(e.newValue); });
+const pullNow = () => { try { if (!document.hidden) pullSaved(localStorage.getItem(Store.KEY)); } catch (x) {} };
+document.addEventListener('visibilitychange', pullNow); window.addEventListener('pageshow', pullNow); window.addEventListener('focus', pullNow);
+// Screen-reader and keyboard support the original lacks: names for fields and item buttons, a dialog role for open sheets, a switch role for dark mode.
+(function () {
+  const lab = { plus: 'Add one', minus: 'Take one off', done: 'Mark bought', pmadd: 'Add one', cart1: 'Mark in cart', uncart: 'Take out of cart' };
+  const fix = () => {
+    document.querySelectorAll('label').forEach(l => { const f = l.nextElementSibling; if (f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && !f.getAttribute('aria-label')) f.setAttribute('aria-label', l.textContent.trim()); });
+    document.querySelectorAll('textarea:not([aria-label])').forEach(t => t.setAttribute('aria-label', t.placeholder || 'Text'));
+    document.querySelectorAll('[data-a=theme]').forEach(x => { x.setAttribute('role', 'switch'); x.setAttribute('aria-checked', String(!!x.querySelector('.tg.y'))); });
+    document.querySelectorAll('[data-a]').forEach(x => {
+      if (!/^(BUTTON|A|LABEL|INPUT|SELECT|TEXTAREA)$/.test(x.tagName) && !x.hasAttribute('role') && x.dataset.a !== 'ovl') { x.setAttribute('role', 'button'); x.tabIndex = 0; }
+      const base = lab[x.dataset.a];
+      if (base && !x.dataset.named) { const row = x.closest('[data-key],.row,.fg'); const nm = row && row.querySelector('.name, b'); x.setAttribute('aria-label', base + (nm ? ': ' + nm.textContent.trim() : '')); x.dataset.named = '1'; }
+    });
+    const sh = document.querySelector('.sheet'), app = document.getElementById('app');
+    if (sh) { sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); const h = sh.querySelector('h2'); if (h && !sh.getAttribute('aria-label')) sh.setAttribute('aria-label', h.textContent.trim()); }
+    if (app) { if (sh) app.setAttribute('inert', ''); else app.removeAttribute('inert'); }
+    const t = document.getElementById('toast'); if (t) { t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); }
+  };
+  document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('role') === 'button' && !/^(BUTTON|A)$/.test(e.target.tagName)) { e.preventDefault(); e.target.click(); } });
+  new MutationObserver(fix).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); fix();
+})();
+commit();
+</script>
+</body>
+</html>
